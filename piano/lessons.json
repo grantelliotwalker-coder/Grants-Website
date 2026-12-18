@@ -1,0 +1,28 @@
+{
+  "help": "Add a lesson by copying a block below. title and text are required. rh / lh are right- and left-hand notes: C4 is middle C, F#4:2 lasts 2 beats, [C4 E4 G4]:4 is a chord, -:1 is a rest, C4/1 adds a finger number. video is optional: a YouTube video ID. Newest lessons go first.",
+  "lessons": [
+    {
+      "title": "Pop piano pattern in C",
+      "level": "Beginner",
+      "text": "Keep the right-hand chords short and steady on every beat while the left hand holds each bass note. The bass note changes once a bar.",
+      "bpm": 84,
+      "rh": "[E4 G4 C5] [E4 G4 C5] [E4 G4 C5] [E4 G4 C5] [D4 G4 B4] [D4 G4 B4] [D4 G4 B4] [D4 G4 B4] [E4 A4 C5] [E4 A4 C5] [E4 A4 C5] [E4 A4 C5] [F4 A4 C5] [F4 A4 C5] [F4 A4 C5] [F4 A4 C5] [E4 G4 C5]:4",
+      "lh": "C3:4 G2:4 A2:4 F2:4 C3:4"
+    },
+    {
+      "title": "12-bar blues in C",
+      "level": "Intermediate",
+      "text": "Three seventh chords over twelve bars: four of C7, two of F7, two of C7, then G7, F7, C7, G7. Learn the shape of the form first, then add your own right hand.",
+      "bpm": 100,
+      "rh": "[E4 Bb4]:4 [E4 Bb4]:4 [E4 Bb4]:4 [E4 Bb4]:4 [Eb4 A4]:4 [Eb4 A4]:4 [E4 Bb4]:4 [E4 Bb4]:4 [F4 B4]:4 [Eb4 A4]:4 [E4 Bb4]:4 [F4 B4]:4",
+      "lh": "C3:4 C3:4 C3:4 C3:4 F2:4 F2:4 C3:4 C3:4 G2:4 F2:4 C3:4 G2:4"
+    },
+    {
+      "title": "Improvise with five notes",
+      "level": "Beginner",
+      "text": "The A minor pentatonic scale is A, C, D, E and G. Run it up and down here, then play those five notes in any order over an A minor chord.",
+      "bpm": 88,
+      "rh": "A3/1 C4/2 D4/3 E4/1 G4/2 A4/3:2 G4/2 E4/1 D4/3 C4/2 A3/1:2"
+    }
+  ]
+}

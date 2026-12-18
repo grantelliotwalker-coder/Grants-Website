@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Piano lessons — Grant Walker</title><meta name="description" content="Piano lessons that open straight in the GW Piano app."><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap"><p class="web"><a href="./">← GW Piano</a></p><h1>Piano lessons</h1><p class="lede">Pick one and play it on your own keyboard.</p><div id="list">Loading lessons…</div></div>
+<script>
+// This page also shows inside the GW Piano app. Lessons come from lessons.json, so add new ones there.
+const inApp = new URLSearchParams(location.search).has('app') && parent !== window;
+const tell = m => parent.postMessage(m, '*'); // public lesson content only
+if (inApp) { document.body.classList.add('in-app'); tell({type:'gw-piano-ready'}); }
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+fetch('lessons.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+  const list = document.getElementById('list'); list.textContent = '';
+  for (const l of d.lessons) {
+    const a = el('article', 'lesson'); if (l.level) a.append(el('span', 'lv', l.level)); a.append(el('h3', '', l.title), el('p', '', l.text));
+    if (/^[\w-]{6,20}$/.test(l.video || '')) { const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + l.video; f.allow = 'fullscreen; encrypted-media; picture-in-picture'; f.title = l.title; f.loading = 'lazy'; a.append(f); }
+    if (l.rh || l.lh) {
+      if (inApp) { const b = el('button', 'btn', 'Practise this'); b.onclick = () => tell({type:'gw-piano-lesson', lesson:l}); a.append(b); }
+      else { const k = el('a', '', 'Practise it in the free app'); k.href = './'; a.append(k); }
+    }
+    list.append(a);
+  }
+}).catch(() => { document.getElementById('list').textContent = 'The lessons didn’t load. Refresh to try again.'; });
+</script></body></html>

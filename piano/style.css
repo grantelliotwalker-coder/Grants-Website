@@ -1,0 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@400..900&family=Instrument+Sans:wght@400;600&display=swap");
+:root{--bg:#15110e;--bg2:#1e1813;--line:rgba(243,233,215,.14);--cream:#f3e9d7;--muted:#b5a892;--orange:#e8693a;--olive:#a3ab3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.55 "Instrument Sans","Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:28px clamp(16px,5vw,48px) 64px}a{color:var(--cream)}a:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0}h1{font-size:clamp(2.6rem,8vw,5rem);font-weight:800}h2{font-size:1.7rem;font-weight:700;margin:56px 0 14px}h3{font-size:1.3rem}
+p{max-width:62ch}.lede{font-size:1.2rem;color:var(--muted);margin:16px 0 26px;max-width:46ch}.muted{color:var(--muted);font-size:.93rem}
+.btn{display:inline-block;background:var(--orange);color:#15110e;border:0;border-radius:999px;padding:.75rem 1.5rem;font:600 1rem "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer}.btn:hover{filter:brightness(1.08)}
+.shot{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;margin-top:36px;display:block}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 36px}.feats p{margin:.4rem 0 0;color:var(--muted)}ol{padding-left:1.2em}li{margin:.4em 0;max-width:62ch}
+.lesson{border-top:1px solid var(--line);padding:24px 0;display:grid;gap:10px;justify-items:start}.lesson p{margin:0;color:var(--muted)}.lesson .lv{color:var(--olive);font-size:.9rem;font-weight:600}.lesson iframe{width:min(100%,640px);aspect-ratio:16/9;border:0;border-radius:12px}
+.in-app .web{display:none}.in-app h1{font-size:2.3rem}.in-app .wrap{padding-top:22px}.in-app .lede{margin:8px 0 18px;font-size:1.05rem}

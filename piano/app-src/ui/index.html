@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GW Piano</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="app.css"></head><body>
+<header><div class="logo">GW Piano</div>
+<nav id="tabs"><button data-tab="play" class="on">Play</button><button data-tab="chords">Chords</button><button data-tab="learn">Learn</button><button data-tab="site">Grant’s lessons</button></nav>
+<div class="right"><button id="midi" title="Click to look again"><i></i><span>Looking for keyboard…</span></button>
+<label>Keys <select id="range"><option value="48-72">25</option><option value="36-84">49</option><option value="36-96" selected>61</option><option value="28-103">76</option><option value="21-108">88</option></select></label>
+<label><input type="checkbox" id="names" checked> Names</label>
+<label>Volume <input type="range" id="vol" min="0" max="1" step=".01" value=".8"></label></div></header>
+<main>
+<section id="play" class="on"><div class="col presets"><h2>Sounds</h2><div id="presets"></div></div>
+ <div class="readout" aria-live="polite"><div id="chord">Play something</div><div id="notes">Use your MIDI keyboard, the mouse, or the computer keys A to ;</div></div>
+ <div class="col knobs"><h2>Shape it</h2><div id="knobs"></div><form id="save"><input id="pname" maxlength="24" placeholder="Name this sound" aria-label="Preset name"><button>Save</button></form></div></section>
+<section id="chords"><div class="col pick"><h2>Root</h2><div id="roots" class="grid6"></div><h2>Chord</h2><div id="types" class="chips"></div><h2>Scale</h2><div id="scales" class="chips"></div></div>
+ <div class="chordview"><div id="cname"></div><div id="cnotes"></div><div id="ctip"></div><div class="row"><button class="pri" id="hear">Hear it</button><button id="inv">Next inversion</button><button id="quiz">Quiz me</button></div><h2 id="dhead"></h2><div id="diatonic" class="chips"></div></div></section>
+<section id="learn"><div class="col list"><h2>Course <span id="prog"></span></h2><div id="lessons"></div></div>
+ <div class="stage"><div class="lhead"><div><h1 id="ltitle"></h1><p id="ltext"></p></div></div>
+ <div class="row ctl"><button class="pri" id="go">Start</button><button id="watch">Watch first</button><button id="stop">Restart</button>
+ <span class="seg" id="hands"><button data-h="b" class="on">Both</button><button data-h="l">Left</button><button data-h="r">Right</button></span>
+ <label>Speed <input type="range" id="speed" min=".3" max="1.3" step=".05" value="1"><output id="bpm"></output></label>
+ <label title="Accept the right note in any octave. Handy on small keyboards."><input type="checkbox" id="anyoct"> Any octave</label><span id="score"></span></div></div></section>
+<section id="site"><iframe id="frame" title="Grant’s lessons" allow="fullscreen; autoplay; encrypted-media; picture-in-picture"></iframe><div id="offline"><p>Can’t reach Grant’s lessons. Check the internet connection. The Learn tab works offline.</p><button class="pri" id="retry">Try again</button></div></section>
+</main>
+<canvas id="roll"></canvas><div id="kb"></div><div id="toast" role="status"></div>
+<script src="lessons.js"></script><script src="audio.js"></script><script src="app.js"></script></body></html>
