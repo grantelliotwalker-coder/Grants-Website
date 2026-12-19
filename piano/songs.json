@@ -1,6 +1,13 @@
 {
-  "help": "One block per song. Needed: title, time, bpm, chords (one chord per bar). Use | to put several chords in one bar: F#m | A E | C. Optional: full = the fuller version, with [Verse] style section names; artist. Basic simplifies the chords by itself.",
+  "help": "One block per song. Needed: title, time, bpm, chords (one chord per bar). Use | to put several chords in one bar: F#m | A E | C. A dot holds a chord for another beat: Am . . G. Optional: full = the fuller version, with [Verse] style section names; artist. Basic simplifies the chords by itself.",
   "songs": [
-    { "title": "Example: F#m, A, C", "time": "4/4", "bpm": 90, "chords": "F#m A C" }
+    {
+      "title": "Mammatus",
+      "artist": "Grant Walker",
+      "time": "4/4",
+      "bpm": 93.35,
+      "chords": "Am G",
+      "full": "[Riff 1] Am . . G | Am . . G | Am . . G | Am | Am . . G | Am . . G | Am . . G | Am | [Riff 2] Am | G | Am . . G | G | Am . . G | G | Am . . G | G | Am | G | Am . . G | G | Am . . G | G | Am . . G | G | [Riff 3] Am . . G | Am . . G | Am . . G | Am | Am . . G | Am . . G | Am . . G | Am | [Riff 2] Am | G | Am . . G | G | Am . . G | G | Am . . G | G | Am | G | Am . . G | G | Am . . G | G | Am . . G | G | [Riff 3] Am . . G | Am . . G | Am . . G | Am | Am . . G | Am . . G | Am . . G | Am |"
+    }
   ]
 }

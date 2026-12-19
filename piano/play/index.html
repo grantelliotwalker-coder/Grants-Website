@@ -29,7 +29,7 @@
  <form class="stage" id="sform" hidden><div><h1>Add a song</h1><p id="smsg">Type the chords in order, one per bar.</p></div>
  <div class="fgrid"><label>Title<input type="text" name="title" maxlength="80" required></label><label>Time<select name="time"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>5/4</option><option>7/8</option><option>12/8</option></select></label><label>Tempo (bpm)<input type="number" name="bpm" min="30" max="260" value="90" required></label>
  <label class="wide">Main chords<input type="text" name="chords" maxlength="2000" placeholder="F#m A C" required></label><label class="wide">Full version (optional)<textarea name="full" rows="3" maxlength="6000" placeholder="[Verse] F#m7 | A E/G# | C [Chorus] D | A | E"></textarea></label></div>
- <p class="fhint">Use | to put more than one chord in a bar, and [Verse] to name a section.</p>
+ <p class="fhint">Use | between bars to put more than one chord in a bar, a dot to hold a chord for another beat (Am . . G), and [Verse] to name a section.</p>
  <div class="row"><button class="pri">Save song</button><button type="button" id="scancel">Cancel</button><button type="button" id="scopy">Copy for website</button><button type="button" id="sdel">Delete</button></div></form></section>
 <section id="site"><iframe id="frame" title="Grant’s lessons" allow="fullscreen; autoplay; encrypted-media; picture-in-picture"></iframe><div id="offline"><p>Can’t reach Grant’s lessons. Check the internet connection. The Learn tab works offline.</p><button class="pri" id="retry">Try again</button></div></section>
 </main>
