@@ -60,18 +60,29 @@ const IV=['','Semitone','Whole tone','Minor 3rd','Major 3rd','Perfect 4th','Trit
 let idleT; function readout(){ const ns=[...down.keys()].sort((a,b)=>a-b); clearTimeout(idleT); if(!ns.length) return;
   const iv=ns.length==2?ns[1]-ns[0]:0; $('#chord').textContent=detect(ns)||(ns.length==1?pretty(name(ns[0])):iv?IV[iv>12?iv%12||12:iv]:'·'); $('#notes').textContent=ns.map(n=>pretty(named[n%12]||SHARP[n%12])).join('  '); }
 
+// Suggested fingering for one hand, lowest note first. Chosen from the gaps between the keys.
+function fingers(ns,hand){ const l=hand=='l', g=ns.slice(1).map((n,i)=>n-ns[i]), k=ns.length;
+  if(k==1) return l?[5]:[1]; if(k==2) return l?[5,1]:[1,5];
+  if(k==3) return l?[5,g[0]<=2?4:g[1]<=2||g[0]>=5?2:3,1]:[1,g[0]<=2||g[1]>=5?2:g[1]<=2?4:3,5];
+  return l?[5,g[0]<=2?4:3,2,1]:[1,2,g[2]<=2?4:3,5]; }
+// One hand if it fits in an octave with four notes or fewer; otherwise split between both.
+function handed(ns,hand){ const fit=a=>a.length<5&&a.at(-1)-a[0]<=12, put=(a,h)=>{ const f=fingers(a,h); return a.map((n,i)=>({n,hand:h,finger:f[i]})); };
+  if(fit(ns)) return put(ns,hand); const c=fit(ns.slice(1))?1:ns.length>>1; return [...put(ns.slice(0,c),'l'),...put(ns.slice(c),'r')]; }
+let side='r';
 let cr=0, ct=0, cs=-1, ci=0, quiz=false;
-function chordNotes(){ let a=semis(cs>=0?SCALES[cs][1]:TYPES[ct][2]).map(s=>(cr>7?48:60)+cr+s); if(cs>=0) return [...a,a[0]+12]; for(let i=0;i<ci;i++){ a.push(a.shift()+12); a.sort((x,y)=>x-y); } return a; }
+function chordNotes(){ let a=semis(cs>=0?SCALES[cs][1]:TYPES[ct][2]).map(s=>(cr>7?48:60)+cr+s); if(cs>=0) return [...a,a[0]+12]; for(let i=0;i<ci;i++){ a.push(a.shift()+12); a.sort((x,y)=>x-y); } return side=='l'&&a.length<5&&a.at(-1)-a[0]<=12&&a[0]-12>=lo?a.map(n=>n-12):a; }
 function showChord(){ $$('#roots button').forEach((b,i)=>b.classList.toggle('on',i==cr)); $$('#types button').forEach((b,i)=>b.classList.toggle('on',cs<0&&i==ct)); $$('#scales button').forEach((b,i)=>b.classList.toggle('on',i==cs));
   const R=ROOTS[cr], f=(cs>=0?SCALES[cs][1]:TYPES[ct][2]).split(' '), ns=chordNotes(), by={}; f.forEach(d=>by[(deg(d).s+cr)%12]=spell(R,d));
   $('#cname').textContent=pretty(R)+(cs>=0?' '+SCALES[cs][0].toLowerCase():TYPES[ct][1].replace(/b(?=\d)/g,'♭').replace('#','♯'));
   $('#cnotes').textContent=quiz?'Find it on your keyboard':ns.map(n=>pretty(by[n%12])).join('   ');
   $('#ctip').textContent=quiz?'Any octave, any order':'Formula '+pretty(f.join(' '))+(cs<0&&ci?' · '+['','1st','2nd','3rd','4th','5th'][ci]+' inversion':'')+(cs<0?' · play it and I’ll check':'');
+  const H=cs<0?handed(ns,side):null, two=H&&new Set(H.map(h=>h.hand)).size>1, fl=h=>H.filter(x=>x.hand==h).map(x=>x.finger).join(' ');
+  $('#cfing').textContent=quiz||!H?'':two?'Too wide for one hand. Left: '+fl('l')+'   Right: '+fl('r'):(side=='l'?'Left':'Right')+' hand fingers: '+fl(side); $('#side').style.display=quiz||!H||two?'none':''; $$('#side button').forEach(b=>b.classList.toggle('on',b.dataset.s==side));
   $('#inv').style.display=cs>=0||quiz?'none':''; $('#quiz').textContent=quiz?'Stop quiz':'Quiz me'; $('#quiz').classList.toggle('on',quiz);
-  setHints(quiz||tab!='chords'?[]:ns.map(n=>({n,hand:'r',label:pretty(by[n%12])})));
+  setHints(quiz||tab!='chords'?[]:(H||ns.map(n=>({n,hand:'r'}))).map(h=>({...h,label:pretty(by[h.n%12])})));
   const minor=cs>=0?[1,2,4,5].includes(cs):/^m(?!aj)/.test(TYPES[ct][1]), sc=SCALES[minor?1:0][1].split(' '), q=minor?[1,8,0,1,1,0,0]:[0,1,1,0,0,1,8], rn=minor?['i','ii°','III','iv','v','VI','VII']:['I','ii','iii','IV','V','vi','vii°'];
   $('#dhead').textContent='Chords in '+pretty(R)+(minor?' minor':' major'); const D=$('#diatonic'); D.textContent='';
-  sc.forEach((d,i)=>{ const pc=(cr+deg(d).s)%12, b=el('button','',rn[i]+'  '+pretty(spell(R,d))+TYPES[q[i]][1]); b.onclick=()=>{ const s=semis(TYPES[q[i]][2]).map(x=>(pc>7?48:60)+pc+x); strum(s); setHints(s.map(n=>({n,hand:'l'}))); }; D.append(b); }); }
+  sc.forEach((d,i)=>{ const pc=(cr+deg(d).s)%12, b=el('button','',rn[i]+'  '+pretty(spell(R,d))+TYPES[q[i]][1]); b.onclick=()=>{ const s=semis(TYPES[q[i]][2]).map(x=>(pc>7?48:60)-(side=='l'&&(pc>7?48:60)-12>=lo?12:0)+pc+x); strum(s); setHints(handed(s,side)); }; D.append(b); }); }
 let strumT=[]; function strum(ns,step=0){ strumT.forEach(clearTimeout); strumT=[]; panicKeys(); ns.forEach((n,i)=>{ strumT.push(setTimeout(()=>{soundOn(n,.65);down.set(n,'down');paint();},i*step), setTimeout(()=>{soundOff(n);down.delete(n);paint();},i*step+(step?step*1.1:1300))); }); }
 let matched=false;
 function matchChord(){ if(tab!='chords'||cs>=0||matched) return; const want=new Set(chordNotes().map(n=>n%12)), got=new Set([...down.keys()].map(n=>n%12));
@@ -81,6 +92,7 @@ ROOTS.forEach((r,i)=>{ const b=el('button','',r=='F#'?'F♯':pretty(r)); b.oncli
 TYPES.forEach((t,i)=>{ const b=el('button','',t[0]); b.onclick=()=>{ ct=i; cs=-1; ci=0; quiz=false; showChord(); }; $('#types').append(b); });
 SCALES.forEach((t,i)=>{ const b=el('button','',t[0]); b.onclick=()=>{ cs=i; quiz=false; showChord(); }; $('#scales').append(b); });
 $('#hear').onclick=()=>strum(chordNotes(),cs>=0?260:0); $('#inv').onclick=()=>{ ci=(ci+1)%TYPES[ct][2].split(' ').length; showChord(); strum(chordNotes()); };
+$('#side').onclick=e=>{ if(e.target.dataset.s){ side=e.target.dataset.s; showChord(); } };
 $('#quiz').onclick=()=>{ quiz=!quiz; quiz?nextQuiz():showChord(); };
 
 /* ---------- presets ---------- */
