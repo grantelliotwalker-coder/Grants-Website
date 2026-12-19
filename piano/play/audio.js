@@ -1,27 +1,39 @@
 // Small synth: struck sounds are rendered once into buffers; sustained sounds use live oscillators.
-try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch{} // iPhone: play even with the silent switch on
-const AC = new AudioContext({latencyHint:'interactive'}), SR = AC.sampleRate;
-const master = AC.createGain(), comp = AC.createDynamicsCompressor(), bus = AC.createGain();
-comp.threshold.value=-14; comp.ratio.value=5; comp.attack.value=.004; comp.release.value=.2;
-bus.connect(master); master.connect(comp); comp.connect(AC.destination);
-const rev = AC.createConvolver(), revG = AC.createGain(), choG = AC.createGain();
-{ const n=SR*2.4|0, ir=AC.createBuffer(2,n,SR);
-  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp+=(Math.random()*2-1-lp)*(.65-.5*t);d[i]=lp*Math.pow(1-t,3.2);}}
-  rev.buffer=ir; bus.connect(revG); revG.connect(rev); rev.connect(master);
+let AC, SR, master, comp, bus, revG, choG, IR, VOL=.8;
+// Builds the whole sound path. iPhone needs this done again inside the first tap (see unlock).
+function setup(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch{} // iPhone: play even with the silent switch on
+  AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); SR=AC.sampleRate;
+  master=AC.createGain(); comp=AC.createDynamicsCompressor(); bus=AC.createGain();
+  comp.threshold.value=-14; comp.ratio.value=5; comp.attack.value=.004; comp.release.value=.2;
+  bus.connect(master); master.connect(comp); comp.connect(AC.destination);
+  const rev=AC.createConvolver(); revG=AC.createGain(); choG=AC.createGain();
+  if(!IR||IR.sampleRate!=SR){ const n=SR*2.4|0; IR=AC.createBuffer(2,n,SR);
+    for(let c=0;c<2;c++){const d=IR.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp+=(Math.random()*2-1-lp)*(.65-.5*t);d[i]=lp*Math.pow(1-t,3.2);}} }
+  rev.buffer=IR; bus.connect(revG); revG.connect(rev); rev.connect(master);
   for(const [t,r,p] of [[.013,.6,-.7],[.019,.83,.7]]){const d=AC.createDelay(.1),l=AC.createOscillator(),g=AC.createGain(),pan=AC.createStereoPanner();
     d.delayTime.value=t;l.frequency.value=r;g.gain.value=.0035;l.connect(g);g.connect(d.delayTime);l.start();choG.connect(d);d.connect(pan);pan.pan.value=p;pan.connect(master);}
-  bus.connect(choG); }
-// iPhone only unlocks sound when a finger lifts, and can go silent after the page was in the background.
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); let stale=false, silent=null;
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) stale=IOS; });
-function unlock(){ if(stale&&AC.state==='running'){ AC.suspend().catch(()=>{}); } if(stale||AC.state!=='running') AC.resume().catch(()=>{}); stale=false;
-  const s=AC.createBufferSource(); s.buffer=AC.createBuffer(1,1,22050); s.connect(AC.destination); s.start(0);
-  if(IOS&&!navigator.audioSession){ if(!silent){ // older iOS: a looping silent clip gets past the silent switch
+  bus.connect(choG); setVol(VOL);
+}
+function setVol(v){ VOL=v; master.gain.value=v*v*1.6; if(typeof Metro!=='undefined') Metro.attach(); }
+
+/* iPhone and iPad: a sound path made before the first tap can stay silent while claiming to run, and so can one
+   left in the background. So build a fresh one inside the tap (touchend), and replay the note that was just tapped. */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); let stale=IOS, silent=null, recent=[];
+document.addEventListener('visibilitychange',()=>{ if(!IOS) return; if(document.hidden){ stale=true; Songs.stop(); if(silent) silent.pause(); } });
+function rebuild(){ const old=AC, again=recent.filter(r=>performance.now()-r.at<600); stale=false; voices.clear(); held.clear(); setup(); setSound(P); try{ old.close(); }catch{}
+  AC.resume().catch(()=>{}); again.forEach(r=>{ soundOn(r.n,r.vel); setTimeout(()=>{ if(!down.has(r.n)) soundOff(r.n); },300); });
+  const c=AC; setTimeout(()=>{ if(c===AC&&(AC.state!=='running'||AC.currentTime===0)) stale=true; },700); } // that touch didn't count (a swipe): try on the next
+function unlock(e){
+  if(IOS){ if(!silent){ // a looping silent clip gets past the silent switch on every iOS version
       const n=800, b=new ArrayBuffer(44+n), v=new DataView(b), w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
       w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
       for(let i=0;i<n;i++) v.setUint8(44+i,128); silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))); silent.loop=true; }
-    if(silent.paused) silent.play().catch(()=>{}); } }
+    if(silent.paused&&e.type!='pointerup') silent.play().catch(()=>{}); }
+  if(stale&&e.type!='pointerup') rebuild(); else if(AC.state!=='running') AC.resume().catch(()=>{});
+  const s=AC.createBufferSource(); s.buffer=AC.createBuffer(1,1,SR); s.connect(AC.destination); s.start(0); }
 ['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
+setup();
 const hz = m => 440*2**((m-69)/12);
 
 // Sum of decaying partials: [frequency, level, seconds to fade by 60 dB].
@@ -77,7 +89,7 @@ function voice(src,m,vel,gain){
 }
 function endVoice(v,rel,now){ const t=now?AC.currentTime:Math.max(AC.currentTime,v.t0+.09); // a quick tap still sounds
   const p=v.g.gain; if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x=p.value; p.cancelScheduledValues(t); p.setValueAtTime(x,t); } v.g.gain.setTargetAtTime(0,t,rel/4); v.nodes.forEach(n=>n.stop(t+rel*1.8+.05)); }
-function soundOn(n,vel){ if(AC.state!=='running') AC.resume(); soundOff(n,true); held.add(n);
+function soundOn(n,vel){ recent=recent.filter(r=>r.n!=n).slice(-9); recent.push({n,vel,at:performance.now()}); if(AC.state!=='running') AC.resume(); soundOff(n,true); held.add(n);
   const m=Math.max(12,Math.min(120,n+P.trans)), vs=[voice(P.src,m,vel,.42)]; if(P.src2) vs.push(voice(P.src2,m,vel,.22));
   voices.delete(n); voices.set(n,vs);
   if(voices.size>40){ const k=voices.keys().next().value; held.delete(k); soundOff(k,true); } }
@@ -85,3 +97,8 @@ function soundOff(n,now){ held.delete(n); const vs=voices.get(n); if(!vs||(pedal
 function setPedal(d){ pedal=d; if(!d) for(const n of [...voices.keys()]) if(!held.has(n)) soundOff(n); }
 function setBend(c){ bend=c; for(const vs of voices.values()) for(const v of vs) v.nodes.forEach(n=>n.detune.setTargetAtTime((n.base??(v.base-v.root)*100)+c,AC.currentTime,.01)); }
 function panic(){ pedal=false; for(const n of [...voices.keys()]) soundOff(n,true); }
+
+// Add ?debug to the address to see what the sound is doing on a device.
+if(location.search.includes('debug')) addEventListener('load',()=>{ const d=document.createElement('pre'); d.style.cssText='position:fixed;left:6px;top:6px;z-index:99;background:#000;color:#7f7;font:12px monospace;padding:8px;margin:0;pointer-events:none;white-space:pre-wrap;max-width:80vw'; document.body.append(d); let an, on, peak=0, errs=''; addEventListener('error',e=>errs+=e.message+'\n');
+  setInterval(()=>{ if(on!==AC){ on=AC; an=AC.createAnalyser(); comp.connect(an); } const f=new Float32Array(an.fftSize); an.getFloatTimeDomainData(f); let p=0; for(const x of f) p=x!==x?NaN:Math.max(p,Math.abs(x)); peak=Math.max(p,peak*.97)||p; d.id='dbg';
+    d.textContent=`build 4\nstate ${AC.state}  time ${AC.currentTime.toFixed(1)}\nlevel ${peak.toFixed(3)}  volume ${VOL}\nrate ${SR}  session ${navigator.audioSession?navigator.audioSession.type+' '+navigator.audioSession.state:'none'}\nsilent clip ${silent?(silent.paused?'paused':'playing'):'none'}  ios ${IOS}\n${errs}`; },80); });

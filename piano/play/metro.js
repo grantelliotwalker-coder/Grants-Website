@@ -1,6 +1,8 @@
 // Metronome sounds and drum patterns, taken from metronome.gwstudio.com.au so both apps sound the same.
 const Metro=(function(){
-  var ctx=AC, buffers=null, out=ctx.createGain(); out.gain.value=.6; out.connect(ctx.destination);
+  var ctx, buffers=null, out;
+  function attach(){ if(ctx!==AC){ ctx=AC; out=ctx.createGain(); out.connect(ctx.destination); } out.gain.value=VOL*VOL; }
+  attach();
   function buildBuffers() {
     var sr = ctx.sampleRate, seed = 12345;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1; }
@@ -81,7 +83,7 @@ const Metro=(function(){
   function shot(name,time,gain,rate){ var s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=buffers[name]; s.playbackRate.value=rate||1; g.gain.value=gain; s.connect(g); g.connect(out); s.start(time); }
   function compound(num,den){ return den===8&&num%3===0&&num>=6; }
   function part(i,num,den){ if(compound(num,den)) return i%3!==0?'h':((i/3)%2===0?'k':'s'); if(num===3) return i===0?'k':'s'; return i%2===0?'k':'s'; }
-  return { out:out,
+  return { attach:attach,
     // One beat. "dur" is its length in seconds, used for the off-beat hi-hat.
     beat:function(time,i,num,den,sound,dur,countIn){ if(sound==='off'&&!countIn) return; if(!buffers) buildBuffers();
       if(countIn||(sound!=='drums'&&sound!=='brushes')) return shot(countIn&&!buffers[sound]?'click':sound,time,i===0?1:.8,i===0?1.3:1);

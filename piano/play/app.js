@@ -154,9 +154,9 @@ function go(t){ if(mode!='idle'&&t!='learn') reset(); if(t!='songs') Songs.stop(
 $('#tabs').onclick=e=>e.target.dataset.tab&&go(e.target.dataset.tab);
 function setRange(v){ if(![...$('#range').options].some(o=>o.value==v)) return; [lo,hi]=v.split('-').map(Number); $('#range').value=v; buildKeys(); draw(); }
 $('#range').onchange=e=>{ setRange(e.target.value); data.range=e.target.value; save(); e.target.blur(); }; $('#names').onchange=paint;
-$('#vol').oninput=e=>{ Metro.out.gain.value=e.target.value**2; master.gain.value=e.target.value**2*1.6; data.vol=+e.target.value; save(); };
+$('#vol').oninput=e=>{ data.vol=+e.target.value; setVol(data.vol); save(); };
 addEventListener('resize',()=>{ paint(); draw(); });
 addEventListener('DOMContentLoaded',async()=>{ try{ if(innerWidth<760) data.range='48-72'; const d=WEB?JSON.parse(localStorage.getItem('gw-piano')||'{}'):await (await fetch('/data')).json(); for(const k in data) if(d[k]!=null&&typeof d[k]==typeof data[k]) data[k]=d[k]; }catch{} 
   data.presets=(Array.isArray(data.presets)?data.presets:[]).filter(p=>p&&p.name&&(STRUCK[p.src]||OSC[p.src])).map(p=>mk(p.name,p.src,p)); if(!Array.isArray(data.done)) data.done=[];
-  $('#vol').value=data.vol; Metro.out.gain.value=data.vol**2; master.gain.value=data.vol**2*1.6; setRange(data.range); if(!Object.keys(keys).length) setRange('36-96');
+  $('#vol').value=data.vol; setVol(data.vol); setRange(data.range); if(!Object.keys(keys).length) setRange('36-96');
   cur={...([...FACTORY,...data.presets].find(p=>p.name==data.sound)||FACTORY[0])}; setSound(cur); knobs(); presets(); list(); Songs.init(); midi(true); });
