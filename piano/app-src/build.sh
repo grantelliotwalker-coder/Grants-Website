@@ -1,7 +1,8 @@
 #!/bin/sh
-# Builds ../GW-Piano.exe from Linux, macOS or Git Bash. Needs Go, git and (for the icon) ImageMagick.
+# Builds ../GW-Piano.exe from Linux, macOS or Git Bash. Needs Go, git and perl.
 set -e
 cd "$(dirname "$0")"
+rm -rf ui && cp -r ../play ui # the app is the same page as the web version
 get() { # name url commit-or-tag
   [ -d ".deps/$1" ] && return
   git init -q ".deps/$1"
@@ -14,7 +15,7 @@ get sys https://github.com/golang/sys refs/tags/v0.28.0
 get rsrc https://github.com/akavel/rsrc 936343600d578fb5da472acf6987ed76935a389b
 # Allow MIDI (11) and autoplay (9) without a permission pop-up. Nothing else is pre-allowed.
 grep -q 'PermissionKind(11)' .deps/go-webview2/webview.go || perl -0pi -e 's/(\tchromium\.SetPermission\([^\n]+\n)/$1\tchromium.SetPermission(edge.CoreWebView2PermissionKind(11), edge.CoreWebView2PermissionStateAllow)\n\tchromium.SetPermission(edge.CoreWebView2PermissionKind(9), edge.CoreWebView2PermissionStateAllow)\n/' .deps/go-webview2/webview.go
-[ -f app.ico ] || convert -background none -density 384 ui/icon.svg -define icon:auto-resize=256,64,48,32,16 app.ico
+# app.ico is committed. The large sizes are ../play/logo.png; 32 px and below are ../play/icon.svg.
 (cd .deps/rsrc && GOFLAGS=-mod=mod go build -o ../rsrc-tool .)
 .deps/rsrc-tool -arch amd64 -manifest app.manifest -ico app.ico -o rsrc_windows_amd64.syso
 GOFLAGS=-mod=mod GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../GW-Piano.exe .

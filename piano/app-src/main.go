@@ -10,7 +10,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 )
+
+const songsURL = "https://music.gwstudio.com.au/piano/songs.json"
 
 //go:embed ui
 var ui embed.FS
@@ -52,6 +55,18 @@ func serve() (string, error) {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
+		if r.URL.Path == "/songs" { // Grant's songs, fetched from the website
+			c := http.Client{Timeout: 8 * time.Second}
+			res, err := c.Get(songsURL)
+			if err != nil || res.StatusCode != 200 {
+				http.Error(w, "offline", 502)
+				return
+			}
+			defer res.Body.Close()
+			w.Header().Set("Content-Type", "application/json")
+			io.Copy(w, io.LimitReader(res.Body, 1<<20))
+			return
+		}
 		if r.URL.Path != "/data" {
 			files.ServeHTTP(w, r)
 			return

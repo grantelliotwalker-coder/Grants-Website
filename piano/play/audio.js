@@ -63,7 +63,7 @@ function voice(src,m,vel,gain){
   nodes[0].onended=()=>pan.disconnect();
   return {g,nodes,base:m, root:STRUCK[src]?sample(src,m)[1]:null};
 }
-function endVoice(v,rel){ const t=AC.currentTime; v.g.gain.cancelAndHoldAtTime(t); v.g.gain.setTargetAtTime(0,t,rel/4); v.nodes.forEach(n=>n.stop(t+rel*1.8+.05)); }
+function endVoice(v,rel){ const t=AC.currentTime; const p=v.g.gain; if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x=p.value; p.cancelScheduledValues(t); p.setValueAtTime(x,t); } v.g.gain.setTargetAtTime(0,t,rel/4); v.nodes.forEach(n=>n.stop(t+rel*1.8+.05)); }
 function soundOn(n,vel){ if(AC.state!=='running') AC.resume(); soundOff(n,true); held.add(n);
   const m=Math.max(12,Math.min(120,n+P.trans)), vs=[voice(P.src,m,vel,.42)]; if(P.src2) vs.push(voice(P.src2,m,vel,.22));
   voices.delete(n); voices.set(n,vs);

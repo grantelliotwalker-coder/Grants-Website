@@ -9,3 +9,4 @@ p{max-width:62ch}.lede{font-size:1.2rem;color:var(--muted);margin:16px 0 26px;ma
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 36px}.feats p{margin:.4rem 0 0;color:var(--muted)}ol{padding-left:1.2em}li{margin:.4em 0;max-width:62ch}
 .lesson{border-top:1px solid var(--line);padding:24px 0;display:grid;gap:10px;justify-items:start}.lesson p{margin:0;color:var(--muted)}.lesson .lv{color:var(--olive);font-size:.9rem;font-weight:600}.lesson iframe{width:min(100%,640px);aspect-ratio:16/9;border:0;border-radius:12px}
 .in-app .web{display:none}.in-app h1{font-size:2.3rem}.in-app .wrap{padding-top:22px}.in-app .lede{margin:8px 0 18px;font-size:1.05rem}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn.alt{background:none;color:var(--cream);border:1px solid var(--muted)}

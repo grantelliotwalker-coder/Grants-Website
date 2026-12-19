@@ -1,0 +1,6 @@
+{
+  "help": "One block per song. Needed: title, time, bpm, chords (one chord per bar). Use | to put several chords in one bar: F#m | A E | C. Optional: full = the fuller version, with [Verse] style section names; artist. Basic simplifies the chords by itself.",
+  "songs": [
+    { "title": "Example: F#m, A, C", "time": "4/4", "bpm": 90, "chords": "F#m A C" }
+  ]
+}

@@ -13,7 +13,7 @@ fetch('lessons.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw r.status;
     if (/^[\w-]{6,20}$/.test(l.video || '')) { const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + l.video; f.allow = 'fullscreen; encrypted-media; picture-in-picture'; f.title = l.title; f.loading = 'lazy'; a.append(f); }
     if (l.rh || l.lh) {
       if (inApp) { const b = el('button', 'btn', 'Practise this'); b.onclick = () => tell({type:'gw-piano-lesson', lesson:l}); a.append(b); }
-      else { const k = el('a', '', 'Practise it in the free app'); k.href = './'; a.append(k); }
+      else { const k = el('a', '', 'Practise it in the free app'); k.href = 'play/'; a.append(k); }
     }
     list.append(a);
   }
