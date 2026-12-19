@@ -15,7 +15,8 @@ function setup(){
     d.delayTime.value=t;l.frequency.value=r;g.gain.value=.0035;l.connect(g);g.connect(d.delayTime);l.start();choG.connect(d);d.connect(pan);pan.pan.value=p;pan.connect(master);}
   bus.connect(choG); setVol(VOL);
 }
-function setVol(v){ VOL=v; master.gain.value=v*v*1.6; if(typeof Metro!=='undefined') Metro.attach(); }
+function setVol(v){ VOL=v; master.gain.value=v*v*1.6; if(typeof Metro!=='undefined') Metro.attach(); if(typeof Track!=='undefined') Track.vol(); }
+
 
 /* iPhone and iPad: a sound path made before the first tap can stay silent while claiming to run, and so can one
    left in the background. So build a fresh one inside the tap (touchend), and replay the note that was just tapped. */
@@ -101,4 +102,4 @@ function panic(){ pedal=false; for(const n of [...voices.keys()]) soundOff(n,tru
 // Add ?debug to the address to see what the sound is doing on a device.
 if(location.search.includes('debug')) addEventListener('load',()=>{ const d=document.createElement('pre'); d.style.cssText='position:fixed;left:6px;top:6px;z-index:99;background:#000;color:#7f7;font:12px monospace;padding:8px;margin:0;pointer-events:none;white-space:pre-wrap;max-width:80vw'; document.body.append(d); let an, on, peak=0, errs=''; addEventListener('error',e=>errs+=e.message+'\n');
   setInterval(()=>{ if(on!==AC){ on=AC; an=AC.createAnalyser(); comp.connect(an); } const f=new Float32Array(an.fftSize); an.getFloatTimeDomainData(f); let p=0; for(const x of f) p=x!==x?NaN:Math.max(p,Math.abs(x)); peak=Math.max(p,peak*.97)||p; d.id='dbg';
-    d.textContent=`build 4\nstate ${AC.state}  time ${AC.currentTime.toFixed(1)}\nlevel ${peak.toFixed(3)}  volume ${VOL}\nrate ${SR}  session ${navigator.audioSession?navigator.audioSession.type+' '+navigator.audioSession.state:'none'}\nsilent clip ${silent?(silent.paused?'paused':'playing'):'none'}  ios ${IOS}\n${errs}`; },80); });
+    d.textContent=`build 5\nstate ${AC.state}  time ${AC.currentTime.toFixed(1)}\nlevel ${peak.toFixed(3)}  volume ${VOL}\nrate ${SR}  session ${navigator.audioSession?navigator.audioSession.type+' '+navigator.audioSession.state:'none'}\nsilent clip ${silent?(silent.paused?'paused':'playing'):'none'}  ios ${IOS}\n${errs}`; },80); });

@@ -10,10 +10,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"time"
 )
 
-const songsURL = "https://music.gwstudio.com.au/piano/songs.json"
+const siteURL = "https://music.gwstudio.com.au/piano/"
+
+var audioName = regexp.MustCompile(`^[\w-]+\.(mp3|m4a)$`)
 
 //go:embed ui
 var ui embed.FS
@@ -55,16 +59,20 @@ func serve() (string, error) {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		if r.URL.Path == "/songs" { // Grant's songs, fetched from the website
-			c := http.Client{Timeout: 8 * time.Second}
-			res, err := c.Get(songsURL)
+		name, isAudio := strings.CutPrefix(r.URL.Path, "/audio/")
+		if r.URL.Path == "/songs" || isAudio && audioName.MatchString(name) { // Grant's songs, fetched from the website
+			c, from := http.Client{Timeout: 8 * time.Second}, siteURL+"songs.json"
+			if isAudio {
+				c.Timeout, from = 2*time.Minute, siteURL+"audio/"+name
+			}
+			res, err := c.Get(from)
 			if err != nil || res.StatusCode != 200 {
 				http.Error(w, "offline", 502)
 				return
 			}
 			defer res.Body.Close()
-			w.Header().Set("Content-Type", "application/json")
-			io.Copy(w, io.LimitReader(res.Body, 1<<20))
+			w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
+			io.Copy(w, io.LimitReader(res.Body, 32<<20))
 			return
 		}
 		if r.URL.Path != "/data" {

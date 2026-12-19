@@ -24,6 +24,9 @@ function setHints(list){ hints=new Map(list.map(h=>[h.n,h])); paint(); }
 function noteOn(n,vel=.7){ if(n<0||n>127) return; soundOn(n,vel); down.set(n,judge(n)); paint(); readout(); matchChord(); Songs.heard(); }
 function noteOff(n){ if(AC.state=='running') soundOff(n); else setTimeout(()=>{ if(!down.has(n)) soundOff(n); },500); // the first tap unlocks sound, so let it ring
   down.delete(n); paint(); readout(); }
+// Holding a key must not bring up the phone's Select All / Copy menu.
+$('#kb').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); $('#kb').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+for(const t of ['contextmenu','selectstart']) document.addEventListener(t,e=>{ if(!e.target.closest||!e.target.closest('input,textarea')) e.preventDefault(); });
 const ptr=new Map();
 function hit(e){ const r=$('#kb').getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; if(y<0||y>1) return null; let f=null;
   for(const n in keys){ const k=keys[n]; if(x>=k.x&&x<k.x+k.w){ if(k.b){ if(y<.61) return +n; } else f=+n; } } return f; }
