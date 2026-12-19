@@ -16,7 +16,7 @@ function clean(s){ const o={}; if(!s||typeof s.title!='string'||typeof s.chords!
 let song=null, mine=false, level='basic', seq=[], bars=[], sel=0, run=null, editing=null, num=4, den=4;
 // Which keys and fingers to show. Basic: a plain root-position chord in one hand. Full: bass note left, nearest shape right.
 function voice(c,prev){ const r=pc(c.root);
-  if(level=='basic'){ const ns=semis(c.f).map(s=>(r>7?48:60)+r+s), a=side=='l'&&ns[0]-12>=lo?ns.map(n=>n-12):ns; return handed(a,side); }
+  if(level=='basic'){ let ns=semis(c.f).map(s=>(r>7?48:60)+r+s); if(ns.at(-1)>hi&&ns[0]-12>=lo) ns=ns.map(n=>n-12); const a=side=='l'&&ns[0]-12>=lo?ns.map(n=>n-12):ns; return handed(a,side); }
   let ds=c.f.split(' '); if(ds.length>4) ds=ds.filter(d=>d!='1'); if(ds.length>4) ds=ds.filter(d=>d!='5'); const pcs=ds.map(d=>(deg(d).s+r)%12); let best=null;
   for(let b=53;b<=66;b++) if(pcs.includes(b%12)){ const ns=pcs.map(p=>b+(p-b%12+12)%12).sort((x,y)=>x-y), ref=prev||[60,64,67]; const cost=ns.reduce((t,n)=>t+Math.min(...ref.map(p=>Math.abs(p-n))),0)+Math.abs(ns[0]-ref[0])*.5+(prev||b%12==r?0:9); if(!best||cost<best.cost) best={cost,ns}; }
   const base=Math.max(36,lo), bass=base+((c.bass?pc(c.bass):r)-base%12+12)%12, f=fingers(best.ns,'r'); return [{n:bass,hand:'l',finger:5},...best.ns.filter(n=>n!=bass).map((n,i)=>({n,hand:'r',finger:f[best.ns.indexOf(n)]}))]; }

@@ -21,8 +21,9 @@ function paint(){ const show=$('#names').checked, wide=innerWidth/(hi-lo)>13;
 function setHints(list){ hints=new Map(list.map(h=>[h.n,h])); paint(); }
 
 /* ---------- note input: MIDI, mouse/touch, computer keys ---------- */
-function noteOn(n,vel=.7){ if(n<0||n>127) return; if(AC.state!='running') toast('Click anywhere to turn the sound on'); soundOn(n,vel); down.set(n,judge(n)); paint(); readout(); matchChord(); Songs.heard(); }
-function noteOff(n){ soundOff(n); down.delete(n); paint(); readout(); }
+function noteOn(n,vel=.7){ if(n<0||n>127) return; soundOn(n,vel); down.set(n,judge(n)); paint(); readout(); matchChord(); Songs.heard(); }
+function noteOff(n){ if(AC.state=='running') soundOff(n); else setTimeout(()=>{ if(!down.has(n)) soundOff(n); },500); // the first tap unlocks sound, so let it ring
+  down.delete(n); paint(); readout(); }
 const ptr=new Map();
 function hit(e){ const r=$('#kb').getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; if(y<0||y>1) return null; let f=null;
   for(const n in keys){ const k=keys[n]; if(x>=k.x&&x<k.x+k.w){ if(k.b){ if(y<.61) return +n; } else f=+n; } } return f; }
@@ -35,7 +36,7 @@ addEventListener('keyup',e=>{ if(e.code in qd){ noteOff(qd[e.code]); delete qd[e
 addEventListener('blur',()=>{ for(const c in qd){ noteOff(qd[c]); delete qd[c]; } });
 
 let access;
-function onMidi(e){ const [s,a,b]=e.data, c=s&0xf0; if(c==0x90&&b) noteOn(a,b/127); else if(c==0x80||c==0x90) noteOff(a); else if(c==0xb0){ if(a==64) setPedal(b>=64); else if(a==120||a==123){ panic(); down.clear(); paint(); } } else if(c==0xe0) setBend(((b<<7|a)-8192)/8192*200); }
+function onMidi(e){ const [s,a,b]=e.data, c=s&0xf0; if(c==0x90&&b){ if(AC.state!='running') toast('Click anywhere to turn the sound on'); noteOn(a,b/127); } else if(c==0x80||c==0x90) noteOff(a); else if(c==0xb0){ if(a==64) setPedal(b>=64); else if(a==120||a==123){ panic(); down.clear(); paint(); } } else if(c==0xe0) setBend(((b<<7|a)-8192)/8192*200); }
 function midiStatus(ok,t){ $('#midi').classList.toggle('ok',ok); $('#midi span').textContent=t; }
 async function midi(auto){ if(!navigator.requestMIDIAccess) return midiStatus(false,'No MIDI here: use Chrome'); if(WEB&&auto===true){ let ok=false; try{ ok=(await navigator.permissions.query({name:'midi'})).state=='granted'; }catch{} if(!ok) return midiStatus(false,'Connect keyboard'); } try{ access=access||await navigator.requestMIDIAccess(); access.onstatechange=scan; scan(); }catch(e){ midiStatus(false,'MIDI blocked: click to retry'); } }
 function scan(){ const ins=[...access.inputs.values()].filter(i=>i.state=='connected'); ins.forEach(i=>i.onmidimessage=onMidi); if(!ins.length) panicKeys(); midiStatus(ins.length>0, ins.length?ins.map(i=>i.name).join(', '):'Plug in a keyboard'); }
@@ -71,7 +72,7 @@ function handed(ns,hand){ const fit=a=>a.length<5&&a.at(-1)-a[0]<=12, put=(a,h)=
   if(fit(ns)) return put(ns,hand); const c=fit(ns.slice(1))?1:ns.length>>1; return [...put(ns.slice(0,c),'l'),...put(ns.slice(c),'r')]; }
 let side='r';
 let cr=0, ct=0, cs=-1, ci=0, quiz=false;
-function chordNotes(){ let a=semis(cs>=0?SCALES[cs][1]:TYPES[ct][2]).map(s=>(cr>7?48:60)+cr+s); if(cs>=0) return [...a,a[0]+12]; for(let i=0;i<ci;i++){ a.push(a.shift()+12); a.sort((x,y)=>x-y); } return side=='l'&&a.length<5&&a.at(-1)-a[0]<=12&&a[0]-12>=lo?a.map(n=>n-12):a; }
+function chordNotes(){ let a=semis(cs>=0?SCALES[cs][1]:TYPES[ct][2]).map(s=>(cr>7?48:60)+cr+s); if(cs>=0) return [...a,a[0]+12]; for(let i=0;i<ci;i++){ a.push(a.shift()+12); a.sort((x,y)=>x-y); } if(a.at(-1)>hi&&a[0]-12>=lo) a=a.map(n=>n-12); return side=='l'&&a.length<5&&a.at(-1)-a[0]<=12&&a[0]-12>=lo?a.map(n=>n-12):a; }
 function showChord(){ $$('#roots button').forEach((b,i)=>b.classList.toggle('on',i==cr)); $$('#types button').forEach((b,i)=>b.classList.toggle('on',cs<0&&i==ct)); $$('#scales button').forEach((b,i)=>b.classList.toggle('on',i==cs));
   const R=ROOTS[cr], f=(cs>=0?SCALES[cs][1]:TYPES[ct][2]).split(' '), ns=chordNotes(), by={}; f.forEach(d=>by[(deg(d).s+cr)%12]=spell(R,d));
   $('#cname').textContent=pretty(R)+(cs>=0?' '+SCALES[cs][0].toLowerCase():TYPES[ct][1].replace(/b(?=\d)/g,'♭').replace('#','♯'));
@@ -154,8 +155,8 @@ $('#tabs').onclick=e=>e.target.dataset.tab&&go(e.target.dataset.tab);
 function setRange(v){ if(![...$('#range').options].some(o=>o.value==v)) return; [lo,hi]=v.split('-').map(Number); $('#range').value=v; buildKeys(); draw(); }
 $('#range').onchange=e=>{ setRange(e.target.value); data.range=e.target.value; save(); e.target.blur(); }; $('#names').onchange=paint;
 $('#vol').oninput=e=>{ Metro.out.gain.value=e.target.value**2; master.gain.value=e.target.value**2*1.6; data.vol=+e.target.value; save(); };
-addEventListener('resize',()=>{ paint(); draw(); }); addEventListener('pointerdown',()=>AC.resume());
-addEventListener('DOMContentLoaded',async()=>{ try{ const d=WEB?JSON.parse(localStorage.getItem('gw-piano')||'{}'):await (await fetch('/data')).json(); for(const k in data) if(d[k]!=null&&typeof d[k]==typeof data[k]) data[k]=d[k]; }catch{} 
+addEventListener('resize',()=>{ paint(); draw(); });
+addEventListener('DOMContentLoaded',async()=>{ try{ if(innerWidth<760) data.range='48-72'; const d=WEB?JSON.parse(localStorage.getItem('gw-piano')||'{}'):await (await fetch('/data')).json(); for(const k in data) if(d[k]!=null&&typeof d[k]==typeof data[k]) data[k]=d[k]; }catch{} 
   data.presets=(Array.isArray(data.presets)?data.presets:[]).filter(p=>p&&p.name&&(STRUCK[p.src]||OSC[p.src])).map(p=>mk(p.name,p.src,p)); if(!Array.isArray(data.done)) data.done=[];
   $('#vol').value=data.vol; Metro.out.gain.value=data.vol**2; master.gain.value=data.vol**2*1.6; setRange(data.range); if(!Object.keys(keys).length) setRange('36-96');
   cur={...([...FACTORY,...data.presets].find(p=>p.name==data.sound)||FACTORY[0])}; setSound(cur); knobs(); presets(); list(); Songs.init(); midi(true); });

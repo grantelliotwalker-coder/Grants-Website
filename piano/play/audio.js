@@ -1,4 +1,5 @@
 // Small synth: struck sounds are rendered once into buffers; sustained sounds use live oscillators.
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch{} // iPhone: play even with the silent switch on
 const AC = new AudioContext({latencyHint:'interactive'}), SR = AC.sampleRate;
 const master = AC.createGain(), comp = AC.createDynamicsCompressor(), bus = AC.createGain();
 comp.threshold.value=-14; comp.ratio.value=5; comp.attack.value=.004; comp.release.value=.2;
@@ -10,6 +11,17 @@ const rev = AC.createConvolver(), revG = AC.createGain(), choG = AC.createGain()
   for(const [t,r,p] of [[.013,.6,-.7],[.019,.83,.7]]){const d=AC.createDelay(.1),l=AC.createOscillator(),g=AC.createGain(),pan=AC.createStereoPanner();
     d.delayTime.value=t;l.frequency.value=r;g.gain.value=.0035;l.connect(g);g.connect(d.delayTime);l.start();choG.connect(d);d.connect(pan);pan.pan.value=p;pan.connect(master);}
   bus.connect(choG); }
+// iPhone only unlocks sound when a finger lifts, and can go silent after the page was in the background.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); let stale=false, silent=null;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stale=IOS; });
+function unlock(){ if(stale&&AC.state==='running'){ AC.suspend().catch(()=>{}); } if(stale||AC.state!=='running') AC.resume().catch(()=>{}); stale=false;
+  const s=AC.createBufferSource(); s.buffer=AC.createBuffer(1,1,22050); s.connect(AC.destination); s.start(0);
+  if(IOS&&!navigator.audioSession){ if(!silent){ // older iOS: a looping silent clip gets past the silent switch
+      const n=800, b=new ArrayBuffer(44+n), v=new DataView(b), w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      for(let i=0;i<n;i++) v.setUint8(44+i,128); silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))); silent.loop=true; }
+    if(silent.paused) silent.play().catch(()=>{}); } }
+['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
 const hz = m => 440*2**((m-69)/12);
 
 // Sum of decaying partials: [frequency, level, seconds to fade by 60 dB].
@@ -61,14 +73,15 @@ function voice(src,m,vel,gain){
   if(STRUCK[src]){ const [b,root]=sample(src,m), s=AC.createBufferSource(); s.buffer=b; s.detune.value=(m-root)*100+bend; s.connect(f); s.start(); nodes.push(s); }
   else for(const [w,c,l,r] of OSC[src]){ const o=AC.createOscillator(), a=AC.createGain(); o.type=w; o.frequency.value=hz(m)*r; o.detune.value=c+bend; a.gain.value=l; o.connect(a); a.connect(f); o.start(); nodes.push(o); o.base=c; }
   nodes[0].onended=()=>pan.disconnect();
-  return {g,nodes,base:m, root:STRUCK[src]?sample(src,m)[1]:null};
+  return {g,nodes,t0:t,base:m, root:STRUCK[src]?sample(src,m)[1]:null};
 }
-function endVoice(v,rel){ const t=AC.currentTime; const p=v.g.gain; if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x=p.value; p.cancelScheduledValues(t); p.setValueAtTime(x,t); } v.g.gain.setTargetAtTime(0,t,rel/4); v.nodes.forEach(n=>n.stop(t+rel*1.8+.05)); }
+function endVoice(v,rel,now){ const t=now?AC.currentTime:Math.max(AC.currentTime,v.t0+.09); // a quick tap still sounds
+  const p=v.g.gain; if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x=p.value; p.cancelScheduledValues(t); p.setValueAtTime(x,t); } v.g.gain.setTargetAtTime(0,t,rel/4); v.nodes.forEach(n=>n.stop(t+rel*1.8+.05)); }
 function soundOn(n,vel){ if(AC.state!=='running') AC.resume(); soundOff(n,true); held.add(n);
   const m=Math.max(12,Math.min(120,n+P.trans)), vs=[voice(P.src,m,vel,.42)]; if(P.src2) vs.push(voice(P.src2,m,vel,.22));
   voices.delete(n); voices.set(n,vs);
   if(voices.size>40){ const k=voices.keys().next().value; held.delete(k); soundOff(k,true); } }
-function soundOff(n,now){ held.delete(n); const vs=voices.get(n); if(!vs||(pedal&&!now)) return; voices.delete(n); vs.forEach(v=>endVoice(v,now?.04:Math.max(.05,P.rel))); }
+function soundOff(n,now){ held.delete(n); const vs=voices.get(n); if(!vs||(pedal&&!now)) return; voices.delete(n); vs.forEach(v=>endVoice(v,now?.04:Math.max(.05,P.rel),now)); }
 function setPedal(d){ pedal=d; if(!d) for(const n of [...voices.keys()]) if(!held.has(n)) soundOff(n); }
 function setBend(c){ bend=c; for(const vs of voices.values()) for(const v of vs) v.nodes.forEach(n=>n.detune.setTargetAtTime((n.base??(v.base-v.root)*100)+c,AC.currentTime,.01)); }
 function panic(){ pedal=false; for(const n of [...voices.keys()]) soundOff(n,true); }
