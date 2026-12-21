@@ -371,6 +371,21 @@
     [data-photo] { display: block; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; overflow: hidden; border-radius: 10px; }
     [data-photo] img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .3s; color: transparent; }
     [data-photo]:hover img { transform: scale(1.03); filter: brightness(1.08); }
+    /* Live clip on the home page */
+    .live-clip { padding-bottom: 0; }
+    .live-clip .sub-head { margin-top: 0; }
+    .live-clip .sub-head .eyebrow { margin-bottom: .6rem; }
+    .live-clip .sub-head h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; margin: 0; }
+    .live-clip .sub-head h2 em { font-style: italic; font-weight: 400; color: var(--orange); }
+    .clip { position: relative; aspect-ratio: 16 / 9; max-width: 1320px; border-radius: var(--radius); overflow: hidden; background: #000; }
+    .clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .clip-controls { position: absolute; top: clamp(.6rem, 2vw, 1.25rem); right: clamp(.6rem, 2vw, 1.25rem); display: flex; gap: .5rem; }
+    .clip-btn { min-height: 44px; min-width: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(243,233,215,.4); background: rgba(21,17,14,.75); color: var(--cream); font: 600 .9rem var(--body); cursor: pointer; }
+    .clip-btn:hover { border-color: var(--cream); }
+    .clip-list { margin-top: 1rem; }
+    /* On phones the link always gets its own line, so the page doesn't jump between songs */
+    @media (max-width: 640px) { .live-clip .sub-head > div { flex-basis: 100%; } }
+
     .studio-split { padding-top: 0; }
     .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
     .split-photo { aspect-ratio: 3 / 2; border-radius: var(--radius); }
@@ -571,7 +586,7 @@
             <a href="https://www.youtube.com/@gwalkermusic" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a>
           </div>
         </div>
-        <a class="scroll-cue" href="#latest" id="scrollCue">Scroll</a>
+        <a class="scroll-cue" href="#live" id="scrollCue">Scroll</a>
       </div>
 
       <div class="ticker" aria-hidden="true">
@@ -580,6 +595,27 @@
           <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
           <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
           <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
+        </div>
+      </div>
+
+      <!-- Live clips. Play silently when on screen. Edit the CLIPS list in the script at the bottom to add more. -->
+      <div class="section live-clip" id="live">
+        <div class="wrap">
+          <div class="sub-head">
+            <div>
+              <p class="eyebrow">Live at Den Devine</p>
+              <h2><span id="clipTitle">Moment</span>, <em>live</em></h2>
+            </div>
+            <a id="clipLink" href="https://www.youtube.com/watch?v=8JqZei0R2nE" target="_blank" rel="noopener">Watch the full song ↗</a>
+          </div>
+          <div class="clip">
+            <video id="clipVideo" src="Video/moment-live.mp4" poster="Video/moment-live.jpg" width="1280" height="720" muted playsinline preload="none" aria-label="Grant Walker playing Moment live at Den Devine"></video>
+            <div class="clip-controls">
+              <button type="button" class="clip-btn" id="clipPlay">Play</button>
+              <button type="button" class="clip-btn" id="clipSound">Sound on</button>
+            </div>
+          </div>
+          <div class="filters clip-list" id="clipList" role="group" aria-label="Choose a clip"></div>
         </div>
       </div>
 
@@ -896,8 +932,8 @@
       </article>`).join("");
     document.getElementById("releaseCount").textContent = RELEASES.length;
 
-    document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
-      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+    document.querySelectorAll(".chip[data-filter]").forEach(chip => chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip[data-filter]").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
       const f = chip.dataset.filter;
       grid.querySelectorAll(".rcard").forEach(card => card.hidden = f !== "all" && card.dataset.type !== f);
     }));
@@ -908,6 +944,10 @@
               (youtube.com/watch?v=THIS_PART  or  youtu.be/THIS_PART).
        title: whatever you want shown under the thumbnail. */
     const VIDEOS = [
+      { id: "baB322Rs-lI", title: "Young Lust (Live at Den Devine)" },
+      { id: "p3A5pAk97zg", title: "Stay (Live at Den Devine)" },
+      { id: "DccAHgs8crQ", title: "Little Wing (Live at Den Devine)" },
+      { id: "8JqZei0R2nE", title: "Moment (Live at Den Devine)" },
       { id: "KKwYjbohJ38", title: "I Got You" },
       { id: "PG976g-Tevc", title: "Mammatus" },
       { id: "0HaKI_o3Bgg", title: "Breaker" },
@@ -947,6 +987,49 @@
         player.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       showVideo(VIDEOS[0], false);
+    }
+
+    /* ---------- Live clips on the home page ----------
+       They play one after another, silently, only while on screen. Visitors who ask their
+       device for less motion get a Play button instead of autoplay.
+       To add a clip, put name.mp4 and name.jpg (a still) in Video/ and add a line here.
+       youtube: the 11-character code of the full video.
+       button:  optional, a different name for the button under the player. */
+    const CLIPS = [
+      { file: "moment-live",     title: "Moment",     youtube: "8JqZei0R2nE" },
+      { file: "young-lust-live", title: "Young Lust", youtube: "baB322Rs-lI" },
+      { file: "young-lust-live-2", title: "Young Lust", button: "Young Lust, part 2", youtube: "baB322Rs-lI" },
+      { file: "stay-live",       title: "Stay",       youtube: "p3A5pAk97zg" }
+    ];
+    {
+      const clip = document.getElementById("clipVideo"), playBtn = document.getElementById("clipPlay"), soundBtn = document.getElementById("clipSound"), list = document.getElementById("clipList");
+      let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches, visible = false, current = 0;
+      const label = () => {
+        playBtn.textContent = clip.paused ? "Play" : "Pause";
+        soundBtn.textContent = clip.muted ? "Sound on" : "Sound off";
+      };
+      const sync = () => { if (wanted && visible) clip.play().catch(label); else clip.pause(); };
+      const showClip = i => {
+        current = i % CLIPS.length;
+        const c = CLIPS[current];
+        clip.poster = `Video/${c.file}.jpg`; clip.src = `Video/${c.file}.mp4`;
+        clip.setAttribute("aria-label", `Grant Walker playing ${c.title} live at Den Devine`);
+        document.getElementById("clipTitle").textContent = c.title;
+        document.getElementById("clipLink").href = "https://www.youtube.com/watch?v=" + c.youtube;
+        [...list.children].forEach((b, n) => b.setAttribute("aria-pressed", String(n === current)));
+      };
+      list.innerHTML = CLIPS.map(c => `<button type="button" class="chip">${esc(c.button || c.title)}</button>`).join("");
+      [...list.children].forEach((b, i) => b.addEventListener("click", () => { showClip(i); wanted = visible = true; sync(); }));
+      showClip(0);
+      new IntersectionObserver(es => { visible = es[es.length - 1].intersectionRatio >= .35; sync(); }, { threshold: [0, .35] }).observe(clip);
+      playBtn.addEventListener("click", () => { wanted = clip.paused; visible = true; sync(); });
+      soundBtn.addEventListener("click", () => {
+        clip.muted = !clip.muted;
+        if (!clip.muted && clip.paused) { wanted = visible = true; sync(); }
+        label();
+      });
+      clip.addEventListener("ended", () => { showClip(current + 1); sync(); });
+      ["play", "pause", "volumechange"].forEach(ev => clip.addEventListener(ev, label));
     }
 
     /* ---------- Photos ----------
@@ -1078,7 +1161,7 @@
 
     document.getElementById("scrollCue").addEventListener("click", e => {
       e.preventDefault();
-      document.getElementById("latest").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("live").scrollIntoView({ behavior: "smooth" });
     });
 
     document.getElementById("year").textContent = new Date().getFullYear();
