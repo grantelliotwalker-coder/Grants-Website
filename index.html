@@ -371,20 +371,19 @@
     [data-photo] { display: block; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; overflow: hidden; border-radius: 10px; }
     [data-photo] img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .3s; color: transparent; }
     [data-photo]:hover img { transform: scale(1.03); filter: brightness(1.08); }
-    /* Live clip on the home page */
-    .live-clip { padding-bottom: 0; }
-    .live-clip .sub-head { margin-top: 0; }
-    .live-clip .sub-head .eyebrow { margin-bottom: .6rem; }
-    .live-clip .sub-head h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; margin: 0; }
-    .live-clip .sub-head h2 em { font-style: italic; font-weight: 400; color: var(--orange); }
-    .clip { position: relative; aspect-ratio: 16 / 9; max-width: 1320px; border-radius: var(--radius); overflow: hidden; background: #000; }
+    /* Live clips at the top of the home page */
+    .live-clips { padding: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)) 0 clamp(3rem, 7vw, 5rem); }
+    .live-clips h2.eyebrow { font-family: var(--body); margin: 0 0 1.25rem; }
+    .clip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem); max-width: 1320px; }
+    .clip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+    .clip-head h3 { font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.1; margin: 0; }
+    .clip-head h3 em { font-style: italic; font-weight: 400; color: var(--orange); }
+    @media (max-width: 860px) { .clip-grid { grid-template-columns: minmax(0, 1fr); gap: 3rem; } }
+    .clip { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
     .clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .clip-controls { position: absolute; top: clamp(.6rem, 2vw, 1.25rem); right: clamp(.6rem, 2vw, 1.25rem); display: flex; gap: .5rem; }
     .clip-btn { min-height: 44px; min-width: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(243,233,215,.4); background: rgba(21,17,14,.75); color: var(--cream); font: 600 .9rem var(--body); cursor: pointer; }
     .clip-btn:hover { border-color: var(--cream); }
-    .clip-list { margin-top: 1rem; }
-    /* On phones the link always gets its own line, so the page doesn't jump between songs */
-    @media (max-width: 640px) { .live-clip .sub-head > div { flex-basis: 100%; } }
 
     .studio-split { padding-top: 0; }
     .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
@@ -568,6 +567,14 @@
          VIEW: HOME
          ===================================================== -->
     <section class="view" id="view-home" data-title="Grant Walker — Music Producer & Instrumentalist">
+      <!-- Live clips, first thing on the page. Edit the CLIPS list in the script at the bottom. -->
+      <div class="live-clips" id="live">
+        <div class="wrap">
+          <h2 class="eyebrow">Live at Den Devine</h2>
+          <div class="clip-grid" id="clipGrid"></div>
+        </div>
+      </div>
+
       <div class="hero">
         <div class="wrap hero-inner">
           <p class="eyebrow">Producer · Instrumentalist</p>
@@ -586,7 +593,7 @@
             <a href="https://www.youtube.com/@gwalkermusic" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a>
           </div>
         </div>
-        <a class="scroll-cue" href="#live" id="scrollCue">Scroll</a>
+        <a class="scroll-cue" href="#latest" id="scrollCue">Scroll</a>
       </div>
 
       <div class="ticker" aria-hidden="true">
@@ -595,27 +602,6 @@
           <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
           <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
           <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
-        </div>
-      </div>
-
-      <!-- Live clips. Play silently when on screen. Edit the CLIPS list in the script at the bottom to add more. -->
-      <div class="section live-clip" id="live">
-        <div class="wrap">
-          <div class="sub-head">
-            <div>
-              <p class="eyebrow">Live at Den Devine</p>
-              <h2><span id="clipTitle">Moment</span>, <em>live</em></h2>
-            </div>
-            <a id="clipLink" href="https://www.youtube.com/watch?v=8JqZei0R2nE" target="_blank" rel="noopener">Watch the full song ↗</a>
-          </div>
-          <div class="clip">
-            <video id="clipVideo" src="Video/moment-live.mp4" poster="Video/moment-live.jpg" width="1280" height="720" muted playsinline preload="none" aria-label="Grant Walker playing Moment live at Den Devine"></video>
-            <div class="clip-controls">
-              <button type="button" class="clip-btn" id="clipPlay">Play</button>
-              <button type="button" class="clip-btn" id="clipSound">Sound on</button>
-            </div>
-          </div>
-          <div class="filters clip-list" id="clipList" role="group" aria-label="Choose a clip"></div>
         </div>
       </div>
 
@@ -989,47 +975,72 @@
       showVideo(VIDEOS[0], false);
     }
 
-    /* ---------- Live clips on the home page ----------
-       They play one after another, silently, only while on screen. Visitors who ask their
-       device for less motion get a Play button instead of autoplay.
+    /* ---------- Live clips at the top of the home page ----------
+       One plays at a time, silently, while it's on screen. Visitors who ask their device
+       for less motion get a Play button instead of autoplay.
        To add a clip, put name.mp4 and name.jpg (a still) in Video/ and add a line here.
-       youtube: the 11-character code of the full video.
-       button:  optional, a different name for the button under the player. */
+       youtube: the 11-character code of the full video. */
     const CLIPS = [
-      { file: "moment-live",     title: "Moment",     youtube: "8JqZei0R2nE" },
-      { file: "young-lust-live", title: "Young Lust", youtube: "baB322Rs-lI" },
-      { file: "young-lust-live-2", title: "Young Lust", button: "Young Lust, part 2", youtube: "baB322Rs-lI" },
-      { file: "stay-live",       title: "Stay",       youtube: "p3A5pAk97zg" }
+      { file: "moment-live",       title: "Moment",     tag: "live",   youtube: "8JqZei0R2nE" },
+      { file: "young-lust-live",   title: "Young Lust", tag: "live",   youtube: "baB322Rs-lI" },
+      { file: "young-lust-live-2", title: "Young Lust", tag: "part 2", youtube: "baB322Rs-lI" },
+      { file: "stay-live",         title: "Stay",       tag: "live",   youtube: "p3A5pAk97zg" }
     ];
     {
-      const clip = document.getElementById("clipVideo"), playBtn = document.getElementById("clipPlay"), soundBtn = document.getElementById("clipSound"), list = document.getElementById("clipList");
-      let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches, visible = false, current = 0;
-      const label = () => {
-        playBtn.textContent = clip.paused ? "Play" : "Pause";
-        soundBtn.textContent = clip.muted ? "Sound on" : "Sound off";
+      const YT_ICON = document.querySelector(".btn-youtube svg").outerHTML;
+      const clipGrid = document.getElementById("clipGrid");
+      clipGrid.innerHTML = CLIPS.map(c => `
+        <article>
+          <div class="clip-head">
+            <h3>${esc(c.title)}, <em>${esc(c.tag)}</em></h3>
+            <a class="btn btn-youtube btn-sm" href="https://www.youtube.com/watch?v=${c.youtube}" target="_blank" rel="noopener" aria-label="Watch the full song, ${esc(c.title)}, on YouTube">${YT_ICON} Watch the full song</a>
+          </div>
+          <div class="clip">
+            <video src="Video/${c.file}.mp4" poster="Video/${c.file}.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Grant Walker playing ${esc(c.title)} (${esc(c.tag)}) at Den Devine"></video>
+            <div class="clip-controls">
+              <button type="button" class="clip-btn" data-act="play" aria-label="Play ${esc(c.title)}, ${esc(c.tag)}">Play</button>
+              <button type="button" class="clip-btn" data-act="sound" aria-label="Sound on for ${esc(c.title)}, ${esc(c.tag)}">Sound on</button>
+            </div>
+          </div>
+        </article>`).join("");
+
+      const vids = [...clipGrid.querySelectorAll("video")], seen = new Map(vids.map(v => [v, 0]));
+      let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;   // off once a visitor presses Pause
+      let chosen = null;                                                     // the clip a visitor picked, while it's on screen
+      const label = v => {
+        const [play, sound] = v.nextElementSibling.children, name = v.closest("article").querySelector("h3").textContent;
+        play.textContent = v.paused ? "Play" : "Pause";
+        sound.textContent = v.muted ? "Sound on" : "Sound off";
+        [play, sound].forEach(b => b.setAttribute("aria-label", `${b.textContent}: ${name}`));
       };
-      const sync = () => { if (wanted && visible) clip.play().catch(label); else clip.pause(); };
-      const showClip = i => {
-        current = i % CLIPS.length;
-        const c = CLIPS[current];
-        clip.poster = `Video/${c.file}.jpg`; clip.src = `Video/${c.file}.mp4`;
-        clip.setAttribute("aria-label", `Grant Walker playing ${c.title} live at Den Devine`);
-        document.getElementById("clipTitle").textContent = c.title;
-        document.getElementById("clipLink").href = "https://www.youtube.com/watch?v=" + c.youtube;
-        [...list.children].forEach((b, n) => b.setAttribute("aria-pressed", String(n === current)));
+      const playOnly = v => {
+        vids.forEach(o => { if (o !== v) { o.pause(); o.muted = true; } });
+        if (v && v.paused) v.play().catch(() => label(v));
       };
-      list.innerHTML = CLIPS.map(c => `<button type="button" class="chip">${esc(c.button || c.title)}</button>`).join("");
-      [...list.children].forEach((b, i) => b.addEventListener("click", () => { showClip(i); wanted = visible = true; sync(); }));
-      showClip(0);
-      new IntersectionObserver(es => { visible = es[es.length - 1].intersectionRatio >= .35; sync(); }, { threshold: [0, .35] }).observe(clip);
-      playBtn.addEventListener("click", () => { wanted = clip.paused; visible = true; sync(); });
-      soundBtn.addEventListener("click", () => {
-        clip.muted = !clip.muted;
-        if (!clip.muted && clip.paused) { wanted = visible = true; sync(); }
-        label();
+      const update = () => {
+        if (chosen && seen.get(chosen) < .35) chosen = null;
+        if (chosen) return;
+        const playing = vids.find(v => !v.paused);
+        let best = null;
+        if (auto) vids.forEach(v => { if (seen.get(v) >= .6 && (!best || seen.get(v) > seen.get(best) + .05)) best = v; });
+        if (playing && seen.get(playing) >= .6) best = playing;   // don't jump between clips that are both on screen
+        playOnly(best);
+      };
+      const io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.intersectionRatio)); update(); }, { threshold: [0, .35, .6, .8, 1] });
+      vids.forEach(v => {
+        v.muted = true;
+        io.observe(v);
+        ["play", "pause", "volumechange"].forEach(ev => v.addEventListener(ev, () => label(v)));
       });
-      clip.addEventListener("ended", () => { showClip(current + 1); sync(); });
-      ["play", "pause", "volumechange"].forEach(ev => clip.addEventListener(ev, label));
+      clipGrid.addEventListener("click", e => {
+        const b = e.target.closest(".clip-btn"); if (!b) return;
+        const v = b.closest(".clip").querySelector("video");
+        if (b.dataset.act === "sound") {
+          v.muted = !v.muted;
+          if (!v.muted || !v.paused) { chosen = v; playOnly(v); }
+        } else if (v.paused) { chosen = v; auto = true; playOnly(v); }
+        else { chosen = null; auto = false; v.pause(); }
+      });
     }
 
     /* ---------- Photos ----------
@@ -1161,7 +1172,7 @@
 
     document.getElementById("scrollCue").addEventListener("click", e => {
       e.preventDefault();
-      document.getElementById("live").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("latest").scrollIntoView({ behavior: "smooth" });
     });
 
     document.getElementById("year").textContent = new Date().getFullYear();
