@@ -1,0 +1,76 @@
+/* =========================================================
+   PHONE VERSION — only phones use this file.
+   index.html loads it with a media query, so nothing in here can
+   change the desktop site. Desktop styles stay in index.html.
+
+   Used by: screens up to 640px wide, and phones held sideways.
+   ========================================================= */
+
+/* ---------- All phones, upright or sideways ---------- */
+:root { --header-h: 64px; }
+
+/* Menu: every link fits, and it scrolls on short screens */
+.side-nav { overflow-y: auto; overscroll-behavior: contain; padding-top: calc(var(--header-h) + 1rem); }
+.side-nav a.nav-link { font-size: 2rem; padding: .3rem 0; }
+.side-nav .platforms { margin-top: 1.25rem; }
+
+/* Bigger tap targets */
+.btn-sm { min-height: 44px; }
+.chip { min-height: 44px; padding-inline: 1rem; }
+.sub-head > a { display: inline-flex; align-items: center; min-height: 44px; }
+.rcard-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Phones can't hover, so the play buttons are always showing */
+.rcard-cover::after { opacity: 1; transform: none; width: 40px; height: 40px; right: .5rem; bottom: .5rem; background-size: 18px; }
+.yt-layout .yt-grid .yt-thumb::after { opacity: 1; transform: none; }
+
+/* Live clips: title, then video, then the YouTube button */
+.clip-grid article { display: flex; flex-direction: column; align-items: flex-start; }
+.clip-head { display: contents; }
+.clip-head h3 { font-size: 1.75rem; margin-bottom: .75rem; }
+.clip { width: 100%; }
+.clip-head .btn { order: 1; margin-top: .75rem; }
+
+/* ---------- Upright phones ---------- */
+@media (max-width: 640px) {
+  .clip-grid { gap: 2.25rem; }
+
+  /* Music page: Spotify on top, Apple Music and YouTube side by side */
+  .photo-head { padding-inline: 1.25rem; padding-bottom: 1.25rem; }
+  .photo-head > div { width: 100%; }
+  .photo-head .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .photo-head .btn-row .btn { padding-inline: .5rem; white-space: nowrap; }
+  .photo-head .btn-row .btn:first-child { grid-column: 1 / -1; }
+
+  .rcard-links a { flex: 1 1 auto; padding-inline: .4rem; white-space: nowrap; }
+
+  /* About facts: label on the left, answer on the right */
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .85rem 1rem; }
+  .facts dt { margin: 0; }
+  .facts dd { font-size: 1.1rem; text-align: right; }
+
+  form.card .btn { width: 100%; justify-content: center; }
+
+  .site-footer { padding: 1.5rem 0; }
+  .site-footer nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 1rem; width: 100%; }
+}
+
+/* Very narrow phones */
+@media (max-width: 359px) {
+  .photo-head .btn-row .btn { font-size: .85rem; gap: .35rem; }
+  .rcard-links { flex-direction: column; }
+}
+
+/* ---------- Phones held sideways ---------- */
+@media (min-width: 641px) {
+  .top-nav, .scroll-cue { display: none; }
+  .hamburger { display: inline-flex; }
+  .side-nav a.nav-link { font-size: 1.5rem; }
+  .clip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; }
+  .clip-head h3 { font-size: 1.5rem; }
+  .feature, .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; }
+  .photo-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .photo-head { padding: 2rem; min-height: 260px; background: linear-gradient(90deg, rgba(21,17,14,.96) 0%, rgba(21,17,14,.8) 40%, rgba(21,17,14,.15) 70%), #111 url("Images/gallery/leopard-strat.jpg") 85% 40% / cover no-repeat; }
+}
