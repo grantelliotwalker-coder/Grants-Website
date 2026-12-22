@@ -371,6 +371,9 @@
     [data-photo] { display: block; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; overflow: hidden; border-radius: 10px; }
     [data-photo] img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .3s; color: transparent; }
     [data-photo]:hover img { transform: scale(1.03); filter: brightness(1.08); }
+    /* Phone-only video stories: styled and switched on in phone.css */
+    .stories, .story-controls, .head-playlist { display: none; }
+
     /* Live clips at the top of the home page */
     .live-clips { padding: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)) 0 clamp(3rem, 7vw, 5rem); }
     .live-clips h2.eyebrow { font-family: var(--body); margin: 0 0 1.25rem; }
@@ -504,7 +507,8 @@
     }
   </style>
   <!-- Phone version: phones only, so the desktop site is never affected. Edit phone.css to change it. -->
-  <link rel="stylesheet" href="phone.css?v=1" media="(max-width: 640px), (max-height: 500px) and (pointer: coarse)" />
+  <link rel="preload" as="image" href="Video/story-young-lust.jpg" media="(max-width: 640px), (max-height: 500px) and (pointer: coarse)" />
+  <link rel="stylesheet" href="phone.css?v=2" media="(max-width: 640px), (max-height: 500px) and (pointer: coarse)" />
 </head>
 
 <body>
@@ -542,6 +546,9 @@
         </div>
       </nav>
 
+      <!-- Phones only: playlist of the full Den Devine videos -->
+      <a class="head-playlist" href="https://www.youtube.com/playlist?list=PLActAr2Qeb8o" target="_blank" rel="noopener" aria-label="Full videos, YouTube playlist"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Full videos</a>
+
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav">
         <span></span><span></span><span></span>
       </button>
@@ -569,7 +576,14 @@
          VIEW: HOME
          ===================================================== -->
     <section class="view" id="view-home" data-title="Grant Walker — Music Producer & Instrumentalist">
-      <!-- Live clips, first thing on the page. Edit the CLIPS list in the script at the bottom. -->
+      <!-- PHONES: full-screen video stories. Edit the STORIES list in the script at the bottom. -->
+      <div class="stories" id="stories"></div>
+      <div class="story-controls" id="storyControls" hidden>
+        <button type="button" id="storyPause"></button>
+        <button type="button" id="storySound"></button>
+      </div>
+
+      <!-- DESKTOP: live clips, first thing on the page. Edit the CLIPS list in the script at the bottom. -->
       <div class="live-clips" id="live">
         <div class="wrap">
           <h2 class="eyebrow">Live at Den Devine</h2>
@@ -991,6 +1005,7 @@
     {
       const YT_ICON = document.querySelector(".btn-youtube svg").outerHTML;
       const clipGrid = document.getElementById("clipGrid");
+      const onPhone = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)").matches;   // phones show the stories instead
       clipGrid.innerHTML = CLIPS.map(c => `
         <article>
           <div class="clip-head">
@@ -998,7 +1013,7 @@
             <a class="btn btn-youtube btn-sm" href="https://www.youtube.com/watch?v=${c.youtube}" target="_blank" rel="noopener" aria-label="Watch the full song, ${esc(c.title)}, on YouTube">${YT_ICON} Watch the full song</a>
           </div>
           <div class="clip">
-            <video src="Video/${c.file}.mp4" poster="Video/${c.file}.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Grant Walker playing ${esc(c.title)} (${esc(c.tag)}) at Den Devine"></video>
+            <video src="Video/${c.file}.mp4" ${onPhone ? "" : `poster="Video/${c.file}.jpg"`} width="1280" height="720" muted loop playsinline preload="none" aria-label="Grant Walker playing ${esc(c.title)} (${esc(c.tag)}) at Den Devine"></video>
             <div class="clip-controls">
               <button type="button" class="clip-btn" data-act="play" aria-label="Play ${esc(c.title)}, ${esc(c.tag)}">Play</button>
               <button type="button" class="clip-btn" data-act="sound" aria-label="Sound on for ${esc(c.title)}, ${esc(c.tag)}">Sound on</button>
@@ -1043,6 +1058,146 @@
         } else if (v.paused) { chosen = v; auto = true; playOnly(v); }
         else { chosen = null; auto = false; v.pause(); }
       });
+    }
+
+    /* ---------- Full-screen video stories (phones only) ----------
+       Swipe up for the next one. One pause and one sound button work for all of them. Only the one on screen plays, and only that one and the
+       next are loaded. Starts silent; once a visitor turns sound on, it stays on.
+       To add one, put name.mp4 (720x1280) and name.jpg in Video/ and add a line here.
+       youtube: the 11-character code of the full video. glow: the two colours behind it. */
+    const STORIES = [
+      { file: "story-young-lust",   title: "Young Lust",         youtube: "baB322Rs-lI", glow: ["#7a2be0", "#d433b8"] },
+      { file: "story-young-lust-2", title: "Young Lust, part 2", youtube: "baB322Rs-lI", glow: ["#7a2be0", "#d433b8"] },
+      { file: "story-moment",       title: "Moment",             youtube: "8JqZei0R2nE", glow: ["#c4162f", "#f2653a"] },
+      { file: "story-stay",         title: "Stay",               youtube: "p3A5pAk97zg", glow: ["#0a8f6a", "#6fce5c"] }
+    ];
+    {
+      const phone = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)");
+      const box = document.getElementById("stories"), root = document.documentElement;
+      const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+      const PLAY = icon("M8 5v14l11-7z"), PAUSE = icon("M7 5h4v14H7zM13 5h4v14h-4z");
+      const MUTED = icon("M4 9v6h4l5 5V4L8 9H4Zm16.500 3 2-2-1.400-1.400-2 2-2-2L15.700 10l2 2-2 2 1.400 1.400 2-2 2 2 1.400-1.400-2-2Z");
+      const LOUD = icon("M4 9v6h4l5 5V4L8 9H4Zm11.500-.8v7.600a4.500 4.500 0 0 0 0-7.600Zm0-4.100v2.100a6.500 6.500 0 0 1 0 11.600v2.100a8.500 8.500 0 0 0 0-15.800Z");
+      const controls = document.getElementById("storyControls"), pauseBtn = document.getElementById("storyPause"), soundBtn = document.getElementById("storySound");
+
+      const start = () => {
+        const ytIcon = document.querySelector(".btn-youtube svg").outerHTML;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // these visitors press Play themselves
+        // Neighbouring videos fade to the same in-between colour, so they run into each other
+        const seam = i => `color-mix(in srgb, ${STORIES[i].glow[1]}, ${STORIES[i + 1].glow[0]})`;
+        box.innerHTML = STORIES.map((c, i) => `
+          <article class="story" style="--glow-a:${c.glow[0]};--glow-b:${c.glow[1]};--from:${i ? seam(i - 1) : "transparent"};--to:${STORIES[i + 1] ? seam(i) : "var(--bg)"}" aria-label="${esc(c.title)}, live at Den Devine">
+            <video muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture width="720" height="1280" aria-label="Grant Walker playing ${esc(c.title)} live at Den Devine"></video>
+            <a class="story-title" href="https://www.youtube.com/watch?v=${c.youtube}" target="_blank" rel="noopener" aria-label="Watch the full song, ${esc(c.title)}, on YouTube">${ytIcon}<span><b>${esc(c.title)}</b><small>Watch the full song</small></span></a>
+            <div class="story-bar" aria-hidden="true"><i></i></div>
+          </article>`).join("");
+
+        const slides = [...box.children], vids = slides.map(s => s.querySelector("video"));
+        const seen = slides.map(() => 0);
+        let now = -1, sound = false;
+
+        const load = i => {
+          const v = vids[i]; if (!v || v.dataset.on) return;
+          v.dataset.on = "1";
+          v.poster = `Video/${STORIES[i].file}.jpg`;
+          v.preload = "auto";
+          v.src = `Video/${STORIES[i].file}.mp4`;
+        };
+        const drop = i => {                                  // free the ones that are far away
+          const v = vids[i]; if (!v.dataset.on) return;
+          delete v.dataset.on; v.preload = "none"; v.removeAttribute("src"); v.load();
+        };
+        const label = () => {                               // the two buttons always match the video on screen
+          controls.hidden = now < 0;
+          if (now < 0) return;
+          const v = vids[now];
+          pauseBtn.innerHTML = v.paused ? PLAY : PAUSE; pauseBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+          soundBtn.innerHTML = sound ? LOUD : MUTED + "<span>Tap for sound</span>"; soundBtn.setAttribute("aria-label", sound ? "Turn sound off" : "Turn sound on");
+        };
+        const play = i => {
+          const v = vids[i]; load(i); v.muted = !sound;
+          const p = v.play(); if (!p) return;
+          p.catch(e => {
+            if (e.name !== "NotAllowedError" || now !== i) return;
+            if (v.muted) return label();                     // autoplay is blocked: the Play button shows
+            sound = false; play(i);                          // sound is blocked: carry on silently
+          });
+        };
+        const show = i => {
+          if (i === now) return;
+          now = i;
+          root.classList.toggle("story-lock", i >= 0);       // swipes always land on a whole video, but the rest of the page scrolls freely
+          vids.forEach((v, n) => { if (n !== i) { v.pause(); if (i >= 0 && Math.abs(n - i) > 1) drop(n); } });
+          label();
+          if (i < 0) return;
+          load(i);
+          if (!calm) play(i);
+          if (vids[i].readyState >= 3) load(i + 1);
+        };
+
+        const io = new IntersectionObserver(es => {
+          es.forEach(e => { seen[slides.indexOf(e.target)] = e.intersectionRatio; });
+          const best = seen.indexOf(Math.max(...seen));
+          show(seen[best] >= .6 ? best : seen[best] < .3 ? -1 : now);
+        }, { threshold: [0, .3, .6, .9] });
+
+        slides.forEach((s, i) => {
+          const v = vids[i];
+          v.muted = true;
+          ["play", "pause", "volumechange"].forEach(ev => v.addEventListener(ev, label));
+          v.addEventListener("canplaythrough", () => { if (i === now) load(i + 1); });
+          io.observe(s);
+        });
+
+        const toggle = i => { if (vids[i].paused) play(i); else vids[i].pause(); };
+        const setSound = () => {
+          sound = !sound;
+          vids[now].muted = !sound;
+          if (sound) {
+            // iPhones only allow sound on videos touched by a tap, so this tap unlocks the others too
+            vids.forEach((v, n) => {
+              if (n === now) return;
+              if (!v.dataset.on) return v.load();
+              v.muted = false; const p = v.play(); v.pause(); p && p.catch(() => {});
+            });
+            if (vids[now].paused) play(now);
+          }
+          label();
+        };
+        pauseBtn.addEventListener("click", () => toggle(now));
+        soundBtn.addEventListener("click", setSound);
+        box.addEventListener("click", e => {                  // tapping the video itself pauses it too
+          const s = e.target.closest(".story");
+          if (s && !e.target.closest("a")) toggle(slides.indexOf(s));
+        });
+
+        // Opening YouTube or another app: stop, then pick up again on return
+        let resume = false;
+        document.addEventListener("visibilitychange", () => {
+          if (now < 0) return;
+          if (document.hidden) { resume = !vids[now].paused; vids[now].pause(); }
+          else if (resume) play(now);
+        });
+
+        document.addEventListener("keydown", e => {
+          if (now < 0 || !["ArrowDown", "ArrowUp"].includes(e.key) || sideNav.classList.contains("open")) return;
+          const to = e.key === "ArrowDown" ? slides[now + 1] || box.parentElement.querySelector(".hero") : slides[now - 1];
+          if (to) { e.preventDefault(); to.scrollIntoView(); }
+        });
+
+        const bars = slides.map(s => s.querySelector(".story-bar i"));
+        const tick = () => {
+          if (now >= 0 && vids[now].duration) bars[now].style.transform = `scaleX(${vids[now].currentTime / vids[now].duration})`;
+          requestAnimationFrame(tick);
+        };
+        tick();
+
+        // Clear header while a story is behind it
+        const head = () => root.classList.toggle("on-story", box.getBoundingClientRect().bottom > 70);
+        addEventListener("scroll", head, { passive: true }); addEventListener("hashchange", () => setTimeout(head)); setTimeout(head);
+      };
+      if (phone.matches) start();
+      else phone.addEventListener("change", function once() { if (phone.matches) { phone.removeEventListener("change", once); start(); } });
     }
 
     /* ---------- Photos ----------

@@ -25,17 +25,70 @@
 .rcard-cover::after { opacity: 1; transform: none; width: 40px; height: 40px; right: .5rem; bottom: .5rem; background-size: 18px; }
 .yt-layout .yt-grid .yt-thumb::after { opacity: 1; transform: none; }
 
-/* Live clips: title, then video, then the YouTube button */
-.clip-grid article { display: flex; flex-direction: column; align-items: flex-start; }
-.clip-head { display: contents; }
-.clip-head h3 { font-size: 1.75rem; margin-bottom: .75rem; }
-.clip { width: 100%; }
-.clip-head .btn { order: 1; margin-top: .75rem; }
+/* Header: name, playlist link, menu */
+.logo small { display: none; }
+.logo strong { font-size: 1.25rem; }
+.top-bar .wrap { gap: .6rem; }
+.head-playlist {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-left: auto; padding: 0 .9rem;
+  border-radius: 999px; background: rgba(21,17,14,.45); color: var(--cream); font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap;
+}
+.head-playlist svg { width: 1.35rem; height: 1.35rem; color: #ff0033; }
+
+/* ---------- Full-screen video stories (top of the home page) ----------
+   Each video has three plain colour bands. The song title sits in the bottom band and the
+   pause and sound buttons in the middle one, so nothing covers the band playing. */
+.live-clips { display: none; }
+html { scroll-snap-type: y proximity; }
+html.story-lock { scroll-snap-type: y mandatory; }
+:root { --story-h: 100vh; }
+@supports (height: 100svh) { :root { --story-h: 100svh; } }
+.stories { display: block; }
+.story, .stories ~ .hero { scroll-snap-align: start; }
+.story {
+  position: relative; height: var(--story-h); overflow: hidden; scroll-snap-stop: always; cursor: pointer;
+  background: radial-gradient(120% 70% at 30% 35%, var(--glow-a), transparent 70%), radial-gradient(120% 70% at 75% 70%, var(--glow-b), transparent 70%), var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+.story video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+
+/* Where two videos meet, both fade to one shared colour */
+.story::before, .story::after { content: ""; position: absolute; left: 0; right: 0; height: 84px; z-index: 1; pointer-events: none; }
+.story::before { top: 0; background: linear-gradient(var(--from), transparent); }
+.story::after { bottom: 0; background: linear-gradient(transparent, var(--to)); }
+
+.story-title {
+  position: absolute; z-index: 2; left: .75rem; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .3rem 1.1rem .3rem .8rem;
+  border-radius: 999px; background: rgba(21,17,14,.5); color: var(--cream); text-decoration: none;
+}
+.story-title svg { width: 1.75rem; height: 1.75rem; flex: none; color: #ff0033; }
+.story-title b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.story-title small { display: block; font-size: .78rem; line-height: 1.2; }
+
+.story-title svg, .head-playlist svg { background: linear-gradient(#fff, #fff) center / 45% 40% no-repeat; }
+
+/* One set of buttons, fixed in place while the videos move behind it */
+.story-controls {
+  position: fixed; z-index: 50; left: 50%; transform: translate(-50%, 50%);
+  bottom: calc(100vh - var(--story-h) + max(var(--story-h), 177.78vw) * .484); display: flex; gap: .5rem;
+}
+@supports (height: 100dvh) { .story-controls { bottom: calc(100dvh - var(--story-h) + max(var(--story-h), 177.78vw) * .484); } }
+.story-controls[hidden] { display: none; }
+.story-controls button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 46px; min-height: 46px; padding: 0 .8rem;
+  border: 0; border-radius: 999px; background: rgba(21,17,14,.55); color: var(--cream); font: 600 .92rem var(--body); cursor: pointer; white-space: nowrap;
+}
+.story-controls button:focus-visible, .story-title:focus-visible, .head-playlist:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 999px; }
+
+.story-bar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 2px; }
+.story-bar i { display: block; height: 100%; background: var(--cream); opacity: .8; transform: scaleX(0); transform-origin: 0 50%; }
+
+/* No solid header bar while a video is behind it */
+.on-story .top-bar.solid { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- Upright phones ---------- */
 @media (max-width: 640px) {
-  .clip-grid { gap: 2.25rem; }
-
   /* Music page: Spotify on top, Apple Music and YouTube side by side */
   .photo-head { padding-inline: 1.25rem; padding-bottom: 1.25rem; }
   .photo-head > div { width: 100%; }
@@ -59,6 +112,8 @@
 
 /* Very narrow phones */
 @media (max-width: 359px) {
+  .head-playlist { padding: 0 .65rem; font-size: .8rem; }
+  .logo strong { font-size: 1.05rem; }
   .photo-head .btn-row .btn { font-size: .85rem; gap: .35rem; }
   .rcard-links { flex-direction: column; }
 }
@@ -68,8 +123,11 @@
   .top-nav, .scroll-cue { display: none; }
   .hamburger { display: inline-flex; }
   .side-nav a.nav-link { font-size: 1.5rem; }
-  .clip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; }
-  .clip-head h3 { font-size: 1.5rem; }
+
+  /* Stories: the whole upright video in the middle, its colours glowing either side */
+  .story video { object-fit: contain; }
+  .story-controls { left: auto; right: 1.25rem; bottom: 50%; transform: translateY(50%); }
+
   .feature, .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; }
   .photo-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .photo-head { padding: 2rem; min-height: 260px; background: linear-gradient(90deg, rgba(21,17,14,.96) 0%, rgba(21,17,14,.8) 40%, rgba(21,17,14,.15) 70%), #111 url("Images/gallery/leopard-strat.jpg") 85% 40% / cover no-repeat; }
