@@ -200,6 +200,12 @@
     .hero h1 span { display: block; }
     .hero h1 .alt { font-style: italic; font-weight: 300; color: var(--orange); }
     .hero .lede { color: #ddd1bc; margin-bottom: 2rem; }
+    .big-links { display: grid; gap: .75rem; max-width: 400px; }
+    .big-links .btn { min-height: 62px; padding: 0 1.5rem; gap: .9rem; font-size: 1.15rem; }
+    .big-links .btn svg { width: 1.7rem; height: 1.7rem; }
+    .story-link { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(243,233,215,.35); background: rgba(21,17,14,.55); font-size: .95rem; text-decoration: none; transition: border-color .2s; }
+    .story-link:hover { border-color: var(--cream); }
+    .story-link svg { flex: none; width: 1.4rem; height: 1.4rem; color: #ff0033; background: linear-gradient(#fff, #fff) center / 45% 40% no-repeat; }
     .btn-row { display: flex; flex-wrap: wrap; gap: .75rem; }
     .platforms { display: flex; align-items: center; gap: .6rem; margin-top: 1.5rem; }
     .platforms::before { content: "Also on"; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: .4rem; }
@@ -372,7 +378,7 @@
     [data-photo] img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .3s; color: transparent; }
     [data-photo]:hover img { transform: scale(1.03); filter: brightness(1.08); }
     /* Live clips at the top of the home page */
-    .live-clips { padding: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)) 0 clamp(3rem, 7vw, 5rem); }
+    .live-clips { padding: clamp(3.5rem, 8vw, 6rem) 0 0; scroll-margin-top: calc(var(--header-h) - 2rem); }
     .live-clips h2.eyebrow { font-family: var(--body); margin: 0 0 1.25rem; }
     .yt-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2.25rem; }
     .yt-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.1rem; border: 1px solid rgba(243,233,215,.28); border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; transition: border-color .2s; }
@@ -508,7 +514,7 @@
     }
   </style>
   <!-- Phone version: phones only, so the desktop site is never affected. Edit phone.css to change it. -->
-  <link rel="stylesheet" href="phone.css?v=3" media="(max-width: 640px), (max-height: 500px) and (pointer: coarse)" />
+  <link rel="stylesheet" href="phone.css?v=5" media="(max-width: 640px), (max-height: 500px) and (pointer: coarse)" />
 </head>
 
 <body>
@@ -573,7 +579,33 @@
          VIEW: HOME
          ===================================================== -->
     <section class="view" id="view-home" data-title="Grant Walker — Music Producer & Instrumentalist">
-      <!-- Live clips, first thing on the page. Edit the CLIPS list in the script at the bottom. -->
+      <div class="hero">
+        <div class="wrap hero-inner">
+          <p class="eyebrow">Producer · Instrumentalist</p>
+          <h1><span>Grant</span> <span class="alt">Walker</span></h1>
+          <p class="lede">Music producer and instrumentalist from Australia, making warm, colour-soaked records with a vintage heart.</p>
+          <!-- The main links: like a Linktree, first thing people see -->
+          <nav class="big-links" aria-label="Listen and watch">
+            <a class="btn btn-spotify" href="https://open.spotify.com/artist/7KByrO3hI6aLm87fbhaWxL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1 .25c-2.85-1.74-6.45-2.14-10.68-1.17a.75.75 0 1 1-.33-1.46c4.63-1.06 8.6-.6 11.77 1.34.36.21.47.68.25 1.04Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.26-2-8.23-2.59-12.09-1.42a.94.94 0 1 1-.54-1.8c4.4-1.33 9.88-.68 13.6 1.6.44.27.58.85.32 1.3Zm.13-3.4C15.2 8.3 8.8 8.1 5.1 9.2a1.13 1.13 0 1 1-.65-2.16c4.25-1.29 11.3-1.04 15.76 1.6a1.13 1.13 0 0 1-1.15 1.95Z"/></svg>Spotify</a>
+            <a class="btn btn-apple" href="https://music.apple.com/artist/grant-walker/1434142577" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3L9 8.9v8.6A3.5 3.5 0 1 1 7 14.34V5.5L19 3Z"/></svg>Apple Music</a>
+            <a class="btn btn-youtube" href="https://www.youtube.com/@gwalkermusic" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>YouTube</a>
+            <!-- For people coming from the Instagram stories -->
+            <a class="story-link" href="https://www.youtube.com/playlist?list=PLActAr2Qeb8o" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>From my story? <b>Watch the full videos</b></span></a>
+          </nav>
+        </div>
+        <a class="scroll-cue" href="#live" id="scrollCue">Scroll</a>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
+          <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
+          <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
+          <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
+        </div>
+      </div>
+
+      <!-- Live clips and links to the full songs. Edit the CLIPS list in the script at the bottom. -->
       <div class="live-clips" id="live">
         <div class="wrap">
           <h2 class="eyebrow">Live at Den Devine</h2>
@@ -586,36 +618,6 @@
             <a class="yt-link" href="https://www.youtube.com/watch?v=8JqZei0R2nE" target="_blank" rel="noopener" aria-label="Moment, full song on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Moment</a>
           </nav>
           <div class="clip-grid" id="clipGrid"></div>
-        </div>
-      </div>
-
-      <div class="hero">
-        <div class="wrap hero-inner">
-          <p class="eyebrow">Producer · Instrumentalist</p>
-          <h1><span>Grant</span><span class="alt">Walker</span></h1>
-          <p class="lede">Music producer and instrumentalist from Australia, making warm, colour-soaked records with a vintage heart.</p>
-          <div class="btn-row">
-            <a class="btn btn-primary" href="https://open.spotify.com/artist/7KByrO3hI6aLm87fbhaWxL" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-              Listen on Spotify
-            </a>
-            <a class="btn btn-ghost" href="#music" data-view-link>View Discography</a>
-          </div>
-          <div class="platforms">
-            <a href="https://open.spotify.com/artist/7KByrO3hI6aLm87fbhaWxL" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1 .25c-2.85-1.74-6.45-2.14-10.68-1.17a.75.75 0 1 1-.33-1.46c4.63-1.06 8.6-.6 11.770 1.34.36.21.47.68.25 1.04Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.26-2-8.230-2.59-12.09-1.42a.94.94 0 1 1-.54-1.8c4.4-1.33 9.88-.68 13.6 1.6.44.27.58.85.32 1.3Zm.13-3.4C15.2 8.3 8.8 8.1 5.1 9.2a1.13 1.13 0 1 1-.65-2.16c4.25-1.29 11.3-1.04 15.76 1.6a1.13 1.13 0 0 1-1.15 1.95Z"/></svg></a>
-            <a href="https://music.apple.com/artist/grant-walker/1434142577" target="_blank" rel="noopener" aria-label="Apple Music" title="Apple Music"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3L9 8.9v8.6A3.5 3.5 0 1 1 7 14.34V5.5L19 3Z"/></svg></a>
-            <a href="https://www.youtube.com/@gwalkermusic" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg></a>
-          </div>
-        </div>
-        <a class="scroll-cue" href="#latest" id="scrollCue">Scroll</a>
-      </div>
-
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-          <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
-          <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
-          <span>Moonlight Beams</span><span>New album out now</span><span>Spotify · Apple Music · YouTube</span>
-          <span>Producer</span><span>Instrumentalist</span><span>Australia</span>
         </div>
       </div>
 
@@ -1186,7 +1188,7 @@
 
     document.getElementById("scrollCue").addEventListener("click", e => {
       e.preventDefault();
-      document.getElementById("latest").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("live").scrollIntoView({ behavior: "smooth" });
     });
 
     document.getElementById("year").textContent = new Date().getFullYear();
