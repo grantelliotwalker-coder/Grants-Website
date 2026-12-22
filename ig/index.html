@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- music.gwstudio.com.au/ig : the link for Instagram. Full-screen video stories, then YouTube links.
+     This page stands alone: changing it never affects the main site. -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grant Walker, live at Den Devine</title>
+  <meta name="description" content="Grant Walker live at Den Devine. Watch the full songs on YouTube." />
+  <meta property="og:title" content="Grant Walker, live at Den Devine" />
+  <meta property="og:description" content="Watch the full songs on YouTube." />
+  <meta property="og:image" content="https://music.gwstudio.com.au/Video/young-lust-live.jpg" />
+  <meta name="theme-color" content="#15110e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,100,1;1,9..144,300..900,100,1&family=Instrument+Sans:wght@400;500;600&display=swap" />
+  <link rel="preload" as="image" href="/Video/story-young-lust.jpg" />
+  <style>
+    :root {
+      --bg:        #15110e;  /* warm near-black */
+      --bg-2:      #1e1915;  /* raised surface */
+      --line:      rgba(243, 233, 215, 0.12);
+      --cream:     #f3e9d7;  /* main text */
+      --muted:     #b5a892;  /* secondary text */
+      --orange:    #e8693a;  /* cover orange — main accent */
+      --olive:     #a3ab3c;  /* the green armchair */
+      --slate:     #6d7ba0;  /* cover lettering */
+      --red:       #c13a2c;  /* the rotary phone */
+      --spotify:   #1ed760;
+
+      --display: "Fraunces", Georgia, serif;
+      --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+      --wrap: 100%;
+      --gutter: clamp(16px, 5vw, 96px);
+      --header-h: 76px;
+      --radius: 14px;
+    }
+
+
+*, *::before, *::after { box-sizing: border-box; }
+:root { --header-h: 64px; --story-h: 100vh; }
+@supports (height: 100svh) { :root { --story-h: 100svh; } }
+html { scroll-behavior: smooth; scroll-snap-type: y proximity; -webkit-text-size-adjust: 100%; }
+html.story-lock { scroll-snap-type: y mandatory; }
+body { margin: 0; background: var(--bg); color: var(--cream); font-family: var(--body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.top-bar { position: fixed; z-index: 100; top: 0; left: 0; right: 0; height: var(--header-h); display: flex; align-items: center; justify-content: space-between; padding: 0 1rem 0 1.25rem; background: rgba(21,17,14,.9); }
+.on-story .top-bar { background: none; }
+.logo { font-family: var(--display); font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+.head-playlist {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-left: auto; padding: 0 .9rem;
+  border-radius: 999px; background: rgba(21,17,14,.45); color: var(--cream); font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap;
+}
+.head-playlist svg { width: 1.35rem; height: 1.35rem; color: #ff0033; }
+
+
+.story, .more { scroll-snap-align: start; }
+.story {
+  position: relative; height: var(--story-h); overflow: hidden; scroll-snap-stop: always; cursor: pointer;
+  background: radial-gradient(120% 70% at 30% 35%, var(--glow-a), transparent 70%), radial-gradient(120% 70% at 75% 70%, var(--glow-b), transparent 70%), var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+.story video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+
+/* Where two videos meet, both fade to one shared colour */
+.story::before, .story::after { content: ""; position: absolute; left: 0; right: 0; height: 84px; z-index: 1; pointer-events: none; }
+.story::before { top: 0; background: linear-gradient(var(--from), transparent); }
+.story::after { bottom: 0; background: linear-gradient(transparent, var(--to)); }
+
+.story-title {
+  position: absolute; z-index: 2; left: .75rem; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .3rem 1.1rem .3rem .8rem;
+  border-radius: 999px; background: rgba(21,17,14,.5); color: var(--cream); text-decoration: none;
+}
+.story-title svg { width: 1.75rem; height: 1.75rem; flex: none; color: #ff0033; }
+.story-title b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.story-title small { display: block; font-size: .78rem; line-height: 1.2; }
+
+.story-title svg, .head-playlist svg { background: linear-gradient(#fff, #fff) center / 45% 40% no-repeat; }
+
+/* One set of buttons, fixed in place while the videos move behind it */
+.story-controls {
+  position: fixed; z-index: 50; left: 50%; transform: translate(-50%, 50%);
+  bottom: calc(100vh - var(--story-h) + max(var(--story-h), 177.78vw) * .484); display: flex; gap: .5rem;
+}
+@supports (height: 100dvh) { .story-controls { bottom: calc(100dvh - var(--story-h) + max(var(--story-h), 177.78vw) * .484); } }
+.story-controls[hidden] { display: none; }
+.story-controls button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 46px; min-height: 46px; padding: 0 .8rem;
+  border: 0; border-radius: 999px; background: rgba(21,17,14,.55); color: var(--cream); font: 600 .92rem var(--body); cursor: pointer; white-space: nowrap;
+}
+.story-controls button:focus-visible, .story-title:focus-visible, .head-playlist:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 999px; }
+
+.story-bar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 2px; }
+.story-bar i { display: block; height: 100%; background: var(--cream); opacity: .8; transform: scaleX(0); transform-origin: 0 50%; }
+
+/* No solid header bar while a video is behind it */
+.on-story .top-bar.solid { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+
+/* Wide screens and phones held sideways: whole video in the middle, colours glowing either side */
+@media (min-aspect-ratio: 4/5) {
+  .story video { object-fit: contain; }
+  .story-title { left: auto; right: calc(50% + var(--story-h) * .282 + 1rem); }
+  .story-controls { left: calc(50% + var(--story-h) * .282 + 1rem); bottom: 50%; transform: translateY(50%); }
+}
+/* After the videos: straight to YouTube, or on to the website */
+.more { min-height: var(--story-h); display: flex; flex-direction: column; justify-content: center; max-width: 480px; margin: 0 auto; padding: calc(var(--header-h) + 1rem) 1.25rem 2rem; }
+.more h1 { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1.1; margin: 0 0 1.25rem; }
+.more h1 em { font-weight: 400; color: var(--orange); }
+.more a { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: 0 1.1rem; margin-bottom: .6rem; border-radius: 14px; border: 1px solid rgba(243,233,215,.18); font-weight: 600; text-decoration: none; }
+.more a svg { width: 1.75rem; height: 1.75rem; color: #ff0033; background: linear-gradient(#fff, #fff) center / 45% 40% no-repeat; }
+.more a.site { justify-content: center; margin-top: .75rem; background: var(--orange); border-color: transparent; color: #1a0f08; }
+.more a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="logo" href="/">Grant Walker</a>
+    <a class="head-playlist" href="https://www.youtube.com/playlist?list=PLActAr2Qeb8o" target="_blank" rel="noopener" aria-label="Full videos, YouTube playlist"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Full videos</a>
+  </header>
+  <main>
+    <div class="stories" id="stories"></div>
+    <div class="story-controls" id="storyControls" hidden>
+      <button type="button" id="storyPause"></button>
+      <button type="button" id="storySound"></button>
+    </div>
+    <section class="more" id="more">
+      <h1>Watch the <em>full songs</em></h1>
+      <a href="https://www.youtube.com/watch?v=baB322Rs-lI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Young Lust</a>
+      <a href="https://www.youtube.com/watch?v=p3A5pAk97zg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Stay</a>
+      <a href="https://www.youtube.com/watch?v=DccAHgs8crQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Little Wing</a>
+      <a href="https://www.youtube.com/watch?v=8JqZei0R2nE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>Moment</a>
+      <a class="site" href="/">Visit my website</a>
+    </section>
+  </main>
+  <script>
+    const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    // One pause and one sound button work for every video. To add one, put name.mp4 (720x1280)
+    // and name.jpg in Video/ and add a line here. youtube: the 11-character code of the full video.
+    const STORIES = [
+      { file: "story-young-lust",   title: "Young Lust",         youtube: "baB322Rs-lI", glow: ["#7a2be0", "#d433b8"] },
+      { file: "story-young-lust-2", title: "Young Lust, part 2", youtube: "baB322Rs-lI", glow: ["#7a2be0", "#d433b8"] },
+      { file: "story-moment",       title: "Moment",             youtube: "8JqZei0R2nE", glow: ["#c4162f", "#f2653a"] },
+      { file: "story-stay",         title: "Stay",               youtube: "p3A5pAk97zg", glow: ["#0a8f6a", "#6fce5c"] }
+    ];
+    {
+      const box = document.getElementById("stories"), root = document.documentElement;
+      const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+      const PLAY = icon("M8 5v14l11-7z"), PAUSE = icon("M7 5h4v14H7zM13 5h4v14h-4z");
+      const MUTED = icon("M4 9v6h4l5 5V4L8 9H4Zm16.500 3 2-2-1.400-1.400-2 2-2-2L15.700 10l2 2-2 2 1.400 1.400 2-2 2 2 1.400-1.400-2-2Z");
+      const LOUD = icon("M4 9v6h4l5 5V4L8 9H4Zm11.500-.8v7.600a4.500 4.500 0 0 0 0-7.600Zm0-4.100v2.100a6.500 6.500 0 0 1 0 11.600v2.100a8.500 8.500 0 0 0 0-15.800Z");
+      const controls = document.getElementById("storyControls"), pauseBtn = document.getElementById("storyPause"), soundBtn = document.getElementById("storySound");
+
+      const start = () => {
+        const ytIcon = document.querySelector(".head-playlist svg").outerHTML;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // these visitors press Play themselves
+        // Neighbouring videos fade to the same in-between colour, so they run into each other
+        const seam = i => `color-mix(in srgb, ${STORIES[i].glow[1]}, ${STORIES[i + 1].glow[0]})`;
+        box.innerHTML = STORIES.map((c, i) => `
+          <article class="story" style="--glow-a:${c.glow[0]};--glow-b:${c.glow[1]};--from:${i ? seam(i - 1) : "transparent"};--to:${STORIES[i + 1] ? seam(i) : "var(--bg)"}" aria-label="${esc(c.title)}, live at Den Devine">
+            <video muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture width="720" height="1280" aria-label="Grant Walker playing ${esc(c.title)} live at Den Devine"></video>
+            <a class="story-title" href="https://www.youtube.com/watch?v=${c.youtube}" target="_blank" rel="noopener" aria-label="Watch the full song, ${esc(c.title)}, on YouTube">${ytIcon}<span><b>${esc(c.title)}</b><small>Watch the full song</small></span></a>
+            <div class="story-bar" aria-hidden="true"><i></i></div>
+          </article>`).join("");
+
+        const slides = [...box.children], vids = slides.map(s => s.querySelector("video"));
+        const seen = slides.map(() => 0);
+        let now = -1, sound = false;
+
+        const load = i => {
+          const v = vids[i]; if (!v || v.dataset.on) return;
+          v.dataset.on = "1";
+          v.poster = `/Video/${STORIES[i].file}.jpg`;
+          v.preload = "auto";
+          v.src = `/Video/${STORIES[i].file}.mp4`;
+        };
+        const drop = i => {                                  // free the ones that are far away
+          const v = vids[i]; if (!v.dataset.on) return;
+          delete v.dataset.on; v.preload = "none"; v.removeAttribute("src"); v.load();
+        };
+        const label = () => {                               // the two buttons always match the video on screen
+          controls.hidden = now < 0;
+          if (now < 0) return;
+          const v = vids[now];
+          pauseBtn.innerHTML = v.paused ? PLAY : PAUSE; pauseBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+          soundBtn.innerHTML = sound ? LOUD : MUTED + "<span>Tap for sound</span>"; soundBtn.setAttribute("aria-label", sound ? "Turn sound off" : "Turn sound on");
+        };
+        const play = i => {
+          const v = vids[i]; load(i); v.muted = !sound;
+          const p = v.play(); if (!p) return;
+          p.catch(e => {
+            if (e.name !== "NotAllowedError" || now !== i) return;
+            if (v.muted) return label();                     // autoplay is blocked: the Play button shows
+            sound = false; play(i);                          // sound is blocked: carry on silently
+          });
+        };
+        const show = i => {
+          if (i === now) return;
+          now = i;
+          root.classList.toggle("story-lock", i >= 0);       // swipes always land on a whole video, but the rest of the page scrolls freely
+          vids.forEach((v, n) => { if (n !== i) { v.pause(); if (i >= 0 && Math.abs(n - i) > 1) drop(n); } });
+          label();
+          if (i < 0) return;
+          load(i);
+          if (!calm) play(i);
+          if (vids[i].readyState >= 3) load(i + 1);
+        };
+
+        const io = new IntersectionObserver(es => {
+          es.forEach(e => { seen[slides.indexOf(e.target)] = e.intersectionRatio; });
+          const best = seen.indexOf(Math.max(...seen));
+          show(seen[best] >= .6 ? best : seen[best] < .3 ? -1 : now);
+        }, { threshold: [0, .3, .6, .9] });
+
+        slides.forEach((s, i) => {
+          const v = vids[i];
+          v.muted = true;
+          ["play", "pause", "volumechange"].forEach(ev => v.addEventListener(ev, label));
+          v.addEventListener("canplaythrough", () => { if (i === now) load(i + 1); });
+          io.observe(s);
+        });
+
+        const toggle = i => { if (vids[i].paused) play(i); else vids[i].pause(); };
+        const setSound = () => {
+          sound = !sound;
+          vids[now].muted = !sound;
+          if (sound) {
+            // iPhones only allow sound on videos touched by a tap, so this tap unlocks the others too
+            vids.forEach((v, n) => {
+              if (n === now) return;
+              if (!v.dataset.on) return v.load();
+              v.muted = false; const p = v.play(); v.pause(); p && p.catch(() => {});
+            });
+            if (vids[now].paused) play(now);
+          }
+          label();
+        };
+        pauseBtn.addEventListener("click", () => toggle(now));
+        soundBtn.addEventListener("click", setSound);
+        box.addEventListener("click", e => {                  // tapping the video itself pauses it too
+          const s = e.target.closest(".story");
+          if (s && !e.target.closest("a")) toggle(slides.indexOf(s));
+        });
+
+        // Opening YouTube or another app: stop, then pick up again on return
+        let resume = false;
+        document.addEventListener("visibilitychange", () => {
+          if (now < 0) return;
+          if (document.hidden) { resume = !vids[now].paused; vids[now].pause(); }
+          else if (resume) play(now);
+        });
+
+        document.addEventListener("keydown", e => {
+          if (now < 0 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+          const to = e.key === "ArrowDown" ? slides[now + 1] || document.getElementById("more") : slides[now - 1];
+          if (to) { e.preventDefault(); to.scrollIntoView(); }
+        });
+
+        const bars = slides.map(s => s.querySelector(".story-bar i"));
+        const tick = () => {
+          if (now >= 0 && vids[now].duration) bars[now].style.transform = `scaleX(${vids[now].currentTime / vids[now].duration})`;
+          requestAnimationFrame(tick);
+        };
+        tick();
+
+        // Clear header while a story is behind it
+        const head = () => root.classList.toggle("on-story", box.getBoundingClientRect().bottom > 70);
+        addEventListener("scroll", head, { passive: true }); setTimeout(head);
+      };
+      start();
+    }
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5c7a604327344219b2f40e9b69784d6a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
