@@ -105,6 +105,9 @@ a { color: inherit; }
   .story-title { left: auto; right: calc(50% + var(--story-h) * .282 + 1rem); }
   .story-controls { left: calc(50% + var(--story-h) * .282 + 1rem); bottom: 50%; transform: translateY(50%); }
 }
+/* Hold the videos' space until they're built, so the page always opens on the first one */
+.stories:empty { height: calc(var(--story-h) * 4); }
+html { overflow-anchor: none; }
 /* After the videos: straight to YouTube, or on to the website */
 .more { min-height: var(--story-h); display: flex; flex-direction: column; justify-content: center; max-width: 480px; margin: 0 auto; padding: calc(var(--header-h) + 1rem) 1.25rem 2rem; }
 .more h1 { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1.1; margin: 0 0 1.25rem; }
@@ -165,6 +168,9 @@ a { color: inherit; }
             <a class="story-title" href="https://www.youtube.com/watch?v=${c.youtube}" target="_blank" rel="noopener" aria-label="Watch the full song, ${esc(c.title)}, on YouTube">${ytIcon}<span><b>${esc(c.title)}</b><small>Watch the full song</small></span></a>
             <div class="story-bar" aria-hidden="true"><i></i></div>
           </article>`).join("");
+
+        history.scrollRestoration = "manual";
+        scrollTo({ top: 0, behavior: "instant" });
 
         const slides = [...box.children], vids = slides.map(s => s.querySelector("video"));
         const seen = slides.map(() => 0);
