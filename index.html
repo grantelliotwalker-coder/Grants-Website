@@ -447,6 +447,7 @@
     .book-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
     .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
     .field input[type="date"] { min-height: 3rem; color-scheme: dark; }
+    .field-pair input, .field-pair select { height: 54px; width: 100%; }
     .hp { position: absolute; left: -9999px; }
     .form-note[data-state="ok"] { color: #8fd694; } .form-note[data-state="bad"] { color: #ffb199; }
     @media (max-width: 860px) { .book-top, .book-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -831,7 +832,7 @@
 
             <dl class="facts">
               <div><dt>Based in</dt><dd>Australia</dd></div>
-              <div><dt>Releases</dt><dd>9 &amp; counting</dd></div>
+              <div><dt>Releases</dt><dd>11 &amp; counting</dd></div>
               <div><dt>Latest</dt><dd>Moonlight Beams</dd></div>
             </dl>
 
@@ -880,7 +881,7 @@
           <div>
             <p class="eyebrow">Live music</p>
             <h1 class="page-title">Book <em>me</em></h1>
-            <p class="lede">Warm, groovy guitar music for bars, venues, festivals and private events. My own songs, plus classics people know.</p>
+            <p class="lede">Solo or with a full band: warm, groovy guitar music for bars, venues, festivals and private events. My own songs, plus classics people know.</p>
             <div class="btn-row">
               <a class="btn btn-primary" href="#bookForm" data-jump>Check a date</a>
               <a class="btn btn-youtube" href="https://www.youtube.com/playlist?list=PLActAr2Qeb8o" target="_blank" rel="noopener">Watch full songs</a>
@@ -900,7 +901,8 @@
           <div>
             <h2>What you get</h2>
             <ul class="plays">
-              <li><strong>Guitar and vocals, up front</strong>In the clip above I'm playing with bass and drums.</li>
+              <li><strong>Solo</strong>Just me, guitar and vocals. Great for smaller rooms.</li>
+              <li><strong>Full band</strong>With bass and drums, like the clip on this page.</li>
               <li><strong>Originals</strong>Moment, Stay and songs from my albums Moonlight Beams and Colour Blind.</li>
               <li><strong>Classics</strong>Songs like Little Wing and Young Lust.</li>
               <li><strong>Recently played</strong>Den Devine, Gold Coast.</li>
@@ -919,8 +921,10 @@
               <div class="field"><label for="bDate">Date (if you know it)</label><input id="bDate" name="Date" type="date" /></div>
               <div class="field"><label for="bType">Type of event</label>
                 <select id="bType" name="Event"><option>Bar or venue</option><option>Festival or market</option><option>Private party or wedding</option><option>Something else</option></select></div>
+              <div class="field"><label for="bLineup">Solo or full band?</label>
+                <select id="bLineup" name="Lineup"><option>Not sure yet</option><option>Solo</option><option>Full band</option></select></div>
+              <div class="field"><label for="bPlace">Venue or suburb</label><input id="bPlace" name="Place" required /></div>
             </div>
-            <div class="field"><label for="bPlace">Venue or suburb</label><input id="bPlace" name="Place" required /></div>
             <div class="field"><label for="bMsg">Anything else? Set times, budget, PA</label><textarea id="bMsg" name="Message"></textarea></div>
             <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <button class="btn btn-primary" type="submit">Send booking request</button>
@@ -1041,6 +1045,8 @@
       { title: "Foxey Lady",                type: "Single", date: "2023-04-27", apple: "1685115679", spotify: "https://open.spotify.com/album/1BSvXs1R4INwwM4wKNa1fY", cover: MZ + "Music116/v4/5e/b4/6b/5eb46b21-61ce-d70c-6006-25e76243ea13/198025174674.jpg/600x600bb.jpg" },
       { title: "Mammatus",                  type: "Single", date: "2022-07-21", apple: "1632376778", spotify: "https://open.spotify.com/album/2nLPvRZH5BTcTSgPsT9B2c", cover: MZ + "Music122/v4/02/94/16/029416cb-6ea8-f342-675b-3bae61b9a50e/198003914391.jpg/600x600bb.jpg" },
       { title: "Breaker",                   type: "Single", date: "2021-02-18", apple: "1550357212", spotify: "https://open.spotify.com/album/65chfrnhtjy6maind2gIMH", cover: MZ + "Music124/v4/ee/db/32/eedb321d-bff7-1efb-ecf5-a4d8d35a80ea/195999378145.jpg/600x600bb.jpg" },
+      { title: "Like the Way",              type: "Single", date: "2020-03-21", apple: "1501042070", spotify: "https://open.spotify.com/album/0P0q5Y4Z7xFrZ2bYiWYqQI", cover: MZ + "Music114/v4/44/77/d4/4477d472-a0e1-e440-e3f0-79e7e2fe2f5a/194660902054.jpg/600x600bb.jpg" },
+      { title: "Reality Tunnel",            type: "EP",     date: "2019-06-27", apple: "1469265288", spotify: "https://open.spotify.com/album/1dcjm97yg0KX68G85KLO5V", cover: MZ + "Music123/v4/69/38/ec/6938ec71-6ba4-6dee-1165-0de9ca757d1c/194171387906.jpg/600x600bb.jpg" },
       { title: "Colour Blind",              type: "Album",  date: "2018-09-03", apple: "1434143390", spotify: "https://open.spotify.com/album/2Fn9i9Jtky5h04fylEMEsD", cover: "Images/ColourBlind.jpg" }
     ];
 
